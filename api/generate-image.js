@@ -48,6 +48,7 @@ module.exports = async function handler(req, res) {
   try {
     const body = await parseJsonBody(req);
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+    const style = typeof body.style === "string" ? body.style.trim() : "";
     if (!prompt) return sendJson(res, 400, { error: "Please enter an image prompt." });
     if (prompt.length > 1800) return sendJson(res, 400, { error: "Prompt must be 1,800 characters or fewer." });
 
@@ -64,7 +65,7 @@ module.exports = async function handler(req, res) {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ prompt, steps: 4 })
+          body: JSON.stringify({ prompt: style ? `${prompt}, ${style} style` : prompt, steps: 4 })
         }
       );
     } finally {
