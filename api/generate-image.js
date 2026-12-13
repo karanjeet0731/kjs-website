@@ -17,16 +17,19 @@ module.exports = async function handler(req, res) {
     if (prompt.length > 1800) return json(res, 400, { error: "Prompt must be 1,800 characters or fewer." });
 
     auth = await userFromRequest(req);
-    if (!auth) return json(res, 401, { error: "Your 2 free images are used. Sign in to purchase image credits." });
-    const { url, anon } = env();
-    const debit = await fetch(url + "/rest/v1/rpc/ai_image_consume_credit", {
-      method: "POST",
-      headers: { apikey: anon, Authorization: "Bearer " + auth.token, "Content-Type": "application/json" },
-      body: "{}"
-    });
-    const debitData = await debit.json().catch(() => []);
-    const debitRow = Array.isArray(debitData) ? debitData[0] : debitData;
-    if (!debit.ok || !debitRow || !debitRow.success) return json(res, 402, { error: "No image credits left. Choose a credit pack to continue." });
+    let debitRow = null;
+    if (auth) {
+      const { url, anon } = env();
+      const debit = await fetch(url + "/rest/v1/rpc/ai_image_consume_credit", { method: "POST", headers: { apikey: anon, Authorization: "Bearer " + auth.token, "Content-Type": "application/json" }, body: "{}" });
+      const debitData = await debit.json().catch(() => []);
+      debitRow = Array.isArray(debitData) ? debitData[0] : debitData;
+    } else {
+      const guestId = String(body.guestId || "");
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(guestId)) return json(res, 401, { error: "Please sign in to continue." });
+      const guestRows = await require("./_lib/ai-image").db("rpc/ai_image_consume_guest_credit", { method: "POST", body: { p_guest_id: guestId } });
+      debitRow = Array.isArray(guestRows) ? guestRows[0] : guestRows;
+    }
+    if (!debitRow || !debitRow.success) return json(res, 402, { error: "Your 2 free images are used. Sign in or create an account to buy more credits." });
     charged = true;
 
     const controller = new AbortController();
@@ -45,10 +48,7 @@ module.exports = async function handler(req, res) {
     return json(res, 200, { image: `data:image/jpeg;base64,${image}`, model: "FLUX.1 Schnell", remaining: debitRow.remaining });
   } catch (error) {
     if (charged && auth) {
-      try {
-        const { url, anon } = env();
-        await fetch(url + "/rest/v1/rpc/ai_image_refund_credit", { method: "POST", headers: { apikey: anon, Authorization: "Bearer " + auth.token, "Content-Type": "application/json" }, body: "{}" });
-      } catch (_) {}
+      try { const { url, anon } = env(); await fetch(url + "/rest/v1/rpc/ai_image_refund_credit", { method: "POST", headers: { apikey: anon, Authorization: "Bearer " + auth.token, "Content-Type": "application/json" }, body: "{}" }); } catch (_) {}
     }
     const timeout = error && error.name === "AbortError";
     return json(res, timeout ? 504 : 500, { error: timeout ? "Image generation timed out. Your credit was returned." : (error.message || "Image generation failed. Your credit was returned.") });
