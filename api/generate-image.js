@@ -26,14 +26,7 @@ module.exports = async function handler(req, res) {
     } else {
       const guestId = String(body.guestId || "");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(guestId)) return json(res, 401, { error: "Please sign in to continue." });
-      const { url, anon } = env();
-      const guestDebit = await fetch(url + "/rest/v1/rpc/ai_image_consume_guest_credit", {
-        method: "POST",
-        headers: { apikey: anon, Authorization: "Bearer " + anon, "Content-Type": "application/json" },
-        body: JSON.stringify({ p_guest_id: guestId })
-      });
-      if (!guestDebit.ok) throw new Error("Unable to check free image allowance. Please try again.");
-      const guestRows = await guestDebit.json().catch(() => []);
+      const guestRows = await require("./_lib/ai-image").db("rpc/ai_image_consume_guest_credit", { method: "POST", body: { p_guest_id: guestId } });
       debitRow = Array.isArray(guestRows) ? guestRows[0] : guestRows;
     }
     if (!debitRow || !debitRow.success) return json(res, 402, { error: "Your 2 free images are used. Sign in or create an account to buy more credits." });
