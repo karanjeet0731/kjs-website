@@ -25,7 +25,10 @@ module.exports = async function handler(req, res) {
       const capture = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId) + "/capture", { method: "POST", headers: { Authorization: rp.header, "Content-Type": "application/json" }, body: JSON.stringify({ amount: order.amount_paise, currency: "INR" }) });
       if (!capture.ok) return json(res, 400, { error: "Payment is not captured yet. Please contact support if money was deducted." });
     }
-    await db("rpc/ai_image_grant_order", { method: "POST", body: { p_order_id: orderId, p_payment_id: paymentId } });
+    const { url, anon } = require("./_lib/ai-image").env();
+    const grant = await fetch(url + "/rest/v1/rpc/ai_image_grant_order", { method: "POST", headers: { apikey: anon, Authorization: "Bearer " + auth.token, "Content-Type": "application/json" }, body: JSON.stringify({ p_order_id: orderId, p_payment_id: paymentId }) });
+    if (!grant.ok) return json(res, 500, { error: "Payment verified, but credits could not be added. Please contact support with payment ID " + paymentId });
+
     return json(res, 200, { success: true, credits: order.credits });
   } catch (e) {
     return json(res, 500, { error: e.message || "Could not verify payment." });
