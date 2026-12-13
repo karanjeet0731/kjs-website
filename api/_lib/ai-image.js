@@ -11,7 +11,7 @@ function env() {
   const url = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
   const anon = process.env.SUPABASE_ANON_KEY || "";
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  if (!url || !anon || !service) throw new Error("Supabase server configuration is missing.");
+  if (!url || !anon) throw new Error("Supabase configuration is missing.");
   return { url, anon, service };
 }
 async function userFromRequest(req) {
@@ -25,7 +25,9 @@ async function userFromRequest(req) {
   return user && user.id ? { user, token } : null;
 }
 async function db(path, options = {}) {
-  const { url, service } = env();
+  const { url } = env();
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (!service) throw new Error("Supabase server key is not configured.");
   const r = await fetch(url + "/rest/v1/" + path, {
     method: options.method || "GET",
     headers: {
