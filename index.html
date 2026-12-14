@@ -2714,19 +2714,7 @@ nav:not(.scrolled) .hamburger span { background: #fff; }
 
 /* ===== INTRO: falling 3D creative tools ===== */
 html.kx-lock { overflow: hidden !important; }
-#kx-intro { position: fixed; inset: 0; z-index: 2147483000; background: radial-gradient(ellipse at 50% 42%, #263442 0%, #17232e 42%, #101820 100%); cursor: default; overflow:hidden; transition: transform 1.05s cubic-bezier(.76,0,.24,1); }
-#kx-intro::before{content:"";position:absolute;width:min(58vw,760px);aspect-ratio:1;border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(243,132,3,.16),rgba(243,132,3,.045) 38%,transparent 70%);pointer-events:none}
-#kx-intro::after{content:"";position:absolute;inset:22px;border:1px solid rgba(255,255,255,.075);pointer-events:none}
-#kx-intro .kx-it{z-index:1}
-#kx-intro .kx-it h1{font-family:'Archivo',Arial,sans-serif;font-size:clamp(3.1rem,10vw,8.6rem);font-weight:600;letter-spacing:-.085em;line-height:.9;text-shadow:0 12px 55px rgba(0,0,0,.22)}
-#kx-intro .kx-it h1 em{font-style:normal;color:#f38403}
-#kx-intro .kx-it p{margin:1.35rem 0 0;font-size:clamp(.58rem,.85vw,.76rem);letter-spacing:.34em;color:rgba(246,242,234,.68)}
-#kx-intro .kx-intro-kicker{font:600 9px/1 'Archivo',Arial,sans-serif;letter-spacing:.28em;color:#d7d0c5;margin-bottom:27px}
-#kx-intro .kx-intro-rule{width:42px;height:2px;background:#f38403;margin-top:25px;transform:scaleX(0);transform-origin:center;transition:transform .8s ease .45s}
-#kx-intro .kx-it.on .kx-intro-rule{transform:scaleX(1)}
-#kx-intro #kx-skip{right:clamp(22px,3vw,48px);bottom:clamp(22px,3vw,42px);border-color:rgba(255,255,255,.22);color:#f4f0e9;background:rgba(255,255,255,.045);backdrop-filter:blur(12px);padding:10px 16px;font-size:9px;letter-spacing:.16em;transition:background .25s,border-color .25s}
-#kx-intro #kx-skip span{color:#f38403;margin-left:5px}
-#kx-intro #kx-skip:hover{background:rgba(243,132,3,.14);border-color:#f38403}
+#kx-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; cursor: default; transition: transform .95s cubic-bezier(.76,0,.24,1); }
 #kx-intro.out { transform: translateY(-100%); }
 #kx-intro .kx-it { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
 #kx-intro .kx-it.on { opacity: 1; }
@@ -3031,7 +3019,7 @@ input, textarea, select { width:100%; }
 </head>
 <body>
 <!-- INTRO -->
-<div id="kx-intro" aria-hidden="true"><div class="kx-it"><span class="kx-intro-kicker">INDEPENDENT CREATIVE STUDIO</span><h1>KJS <em>Creative</em></h1><p>Ideas · Identity · Impact</p><span class="kx-intro-rule"></span></div><canvas id="kx-ic"></canvas><button id="kx-skip" type="button">Skip <span>↗</span></button></div>
+<div id="kx-intro" aria-hidden="true"><div class="kx-it"><h1>KJS Creative</h1><p>AI Creative · Brand Design · Motion</p></div><canvas id="kx-ic"></canvas><button id="kx-skip" type="button">Skip</button></div>
 <script>try{if(sessionStorage.getItem('kjsIntro')&&!/[?&]intro/.test(location.search))document.getElementById('kx-intro').remove()}catch(e){}</script>
  
 <!-- SCROLL PROGRESS -->
@@ -4710,9 +4698,9 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
     R.setPixelRatio(Math.min(devicePixelRatio, 2));
     const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 14;
-    sc.add(new THREE.AmbientLight(0xf5f0e7, .82));
-    const dl = new THREE.DirectionalLight(0xffead0, 1.05); dl.position.set(3, 6, 8); sc.add(dl);
-    const pl = new THREE.PointLight(0xf38403, 1.55, 34); pl.position.set(-5, -3, 6); sc.add(pl);
+    sc.add(new THREE.AmbientLight(0xffffff, .75));
+    const dl = new THREE.DirectionalLight(0xffffff, .9); dl.position.set(3, 6, 8); sc.add(dl);
+    const pl = new THREE.PointLight(0xe0452a, 1.3, 30); pl.position.set(-5, -3, 6); sc.add(pl);
     let W = 1, H = 1, S = 1;
     const size = () => { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
       H = 2 * 14 * Math.tan(20 * Math.PI / 180); W = H * cam.aspect; S = Math.max(.72, Math.min(1.35, W / 6.2)); };
@@ -4734,7 +4722,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
       g => { g.beginPath(); g.arc(116,116,54,0,7); g.stroke(); L(g,156,156,204,204); },
       g => { const gr = g.createLinearGradient(56,0,200,0); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(1,g.strokeStyle); g.fillStyle = gr; g.beginPath(); g.rect(56,76,144,104); g.fill(); g.stroke(); }
     ];
-    const THEMES = [['#ff9a22', '#d86c00', '#17232e'], ['#f5f0e7', '#d9d0c2', '#1f2a38'], ['#344454', '#17232e', '#f5f0e7']];
+    const THEMES = [['#ff6a4d', '#d63a20', '#ffffff'], ['#f6f4ef', '#d6d3c8', '#16161a'], ['#34343a', '#18181b', '#ffffff']];
     const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
     const makeTex = i => {
       const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), th = THEMES[i % 3];
@@ -4748,7 +4736,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     sh.moveTo(-a+r,-a); sh.lineTo(a-r,-a); sh.quadraticCurveTo(a,-a,a,-a+r); sh.lineTo(a,a-r); sh.quadraticCurveTo(a,a,a-r,a);
     sh.lineTo(-a+r,a); sh.quadraticCurveTo(-a,a,-a,a-r); sh.lineTo(-a,-a+r); sh.quadraticCurveTo(-a,-a,-a+r,-a);
     const slab = new THREE.ExtrudeGeometry(sh, { depth: .22, bevelEnabled: false }); slab.translate(0, 0, -.11);
-    const slabMat = new THREE.MeshStandardMaterial({ color: 0x1f2a38, metalness: .48, roughness: .3 });
+    const slabMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1d, metalness: .55, roughness: .38 });
     const face = new THREE.PlaneGeometry(1.032, 1.032);
     const order = [...ICONS.keys()].sort(() => Math.random() - .5);
     const bodies = order.map((ic, n) => {
