@@ -4690,7 +4690,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
   const el = document.getElementById('kx-intro');
   if (!el) return;
   const root = document.documentElement;
-  let raf = 0, renderer = null, ended = false, resizeHandler = null, keyHandler = null;
+  let raf = 0, renderer = null, ended = false, exiting = false, resizeHandler = null, keyHandler = null;
   const finish = () => {
     if (ended) return;
     ended = true;
@@ -4836,7 +4836,8 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
 
       if (t > 3.25) title.classList.add('on');
       renderer.render(scene, camera);
-      if (t > 6.3) {
+      if (t > 6.3 && !exiting) {
+        exiting = true;
         el.classList.add('out');
         setTimeout(() => {
           removeEventListener('pointermove', onPointer);
