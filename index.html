@@ -2716,6 +2716,9 @@ nav:not(.scrolled) .hamburger span { background: #fff; }
 html.kx-lock { overflow: hidden !important; }
 #kx-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; cursor: default; transition: transform .95s cubic-bezier(.76,0,.24,1); }
 #kx-intro.out { transform: translateY(-100%); }
+#kx-ic { z-index: 1; }
+#kx-intro .kx-it { z-index: 2; }
+#kx-skip { z-index: 3; }
 #kx-intro .kx-it { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
 #kx-intro .kx-it.on { opacity: 1; }
 #kx-intro .kx-it h1 { font-size: clamp(2.8rem, 11vw, 8.5rem); letter-spacing: -.045em; margin: 0; font-weight: 700; line-height: .95; }
@@ -4757,7 +4760,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
       const nx = Math.abs(col - (cols - 1) / 2) / Math.max(1, (cols - 1) / 2);
       const ny = Math.abs(row - (rows - 1) / 2) / Math.max(1, (rows - 1) / 2);
       const wave = (row / Math.max(1, rows - 1)) * .48 + (col / Math.max(1, cols - 1)) * .42;
-      return { mesh, iconMat, x, y, row, col, wave, center: nx < .24 && ny < .34, baseZ: (Math.random() - .5) * .16, phase: 0 };
+      return { mesh, iconMat, x, y, row, col, wave, tile, center: nx < .24 && ny < .34, baseZ: (Math.random() - .5) * .16, phase: 0 };
     };
     const resize = () => {
       const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
@@ -4817,18 +4820,16 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
 
         if (t > 3.15 && b.center) {
           const p = easeOut((t - 3.15 - b.wave * .08) / .7);
-          b.mesh.scale.setScalar(1 - p * .98);
+          b.mesh.scale.set(b.tile * (1 - p * .98), b.tile * (1 - p * .98), 1 - p * .9);
           b.mesh.position.x = b.x + Math.sign(b.x || (b.col % 2 ? 1 : -1)) * p * .42;
           b.mesh.position.y = b.y + Math.sign(b.y || (b.row % 2 ? 1 : -1)) * p * .32;
         }
         if (t > 4.05) {
           const fade = ease((t - 4.05) / .7);
-          b.mesh.scale.multiplyScalar(1 - fade * .035);
-          b.mesh.position.z -= fade * .008;
-          b.iconMat.opacity = 1 - fade;
+          b.mesh.scale.set(b.tile * (1 - fade * .98), b.tile * (1 - fade * .98), 1 - fade * .9);
+          b.mesh.position.z = b.baseZ - fade * .18;
           b.iconMat.transparent = true;
-          b.mesh.material[4].transparent = true;
-          b.mesh.material[4].opacity = 1 - fade;
+          b.iconMat.opacity = 1 - fade;
           if (fade > .98) b.mesh.visible = false;
         }
       });
