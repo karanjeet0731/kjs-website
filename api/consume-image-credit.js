@@ -1,14 +1,16 @@
-const { json, userFromRequest, env, db } = require("./_lib/ai-image");
+const { json, userFromRequest, env } = require("./_lib/ai-image");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
     const auth = await userFromRequest(req);
+    const { url, anon } = env();
     let debitRow = null;
 
     if (auth) {
-      const { url, anon } = env();
+      // Authenticated credits are consumed by a SECURITY DEFINER RPC that
+      // binds the debit to auth.uid(); no service-role key is required.
       const debit = await fetch(url + "/rest/v1/rpc/ai_image_consume_credit", {
         method: "POST",
         headers: {
@@ -26,11 +28,21 @@ module.exports = async function handler(req, res) {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(guestId)) {
         return json(res, 401, { error: "Please sign in to continue." });
       }
-      const rows = await db("rpc/ai_image_consume_guest_credit", {
+
+      // Guest quota is enforced atomically by the database RPC. The function
+      // is narrowly granted to anon and caps each guest UUID at two images.
+      const debit = await fetch(url + "/rest/v1/rpc/ai_image_consume_guest_credit", {
         method: "POST",
-        body: { p_guest_id: guestId }
+        headers: {
+          apikey: anon,
+          Authorization: "Bearer " + anon,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_guest_id: guestId })
       });
-      debitRow = Array.isArray(rows) ? rows[0] : rows;
+      const data = await debit.json().catch(() => []);
+      if (!debit.ok) return json(res, 500, { error: "Could not verify or consume your free image allowance." });
+      debitRow = Array.isArray(data) ? data[0] : data;
     }
 
     if (!debitRow || !debitRow.success) {
