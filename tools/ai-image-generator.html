@@ -52,9 +52,32 @@ textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #f38
 .footer{border-color:var(--line);color:#928a7f}
 @media(max-width:800px){.hero{grid-template-columns:1fr;gap:0}.hero-art{height:245px;max-width:480px;width:100%;margin:4px auto 0}.wrap{padding-top:42px}}
 @media(max-width:420px){.hero h1{font-size:58px}.art-card-back{left:7%}.art-card-front{right:7%}}
-</style></head><body><header class="top"><a class="brand" href="/tools/">KJS <i>CREATIVE</i></a><a class="back" href="/tools/">← All tools</a></header><main class="wrap"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> KJS CREATIVE <span class="eyebrow-sep">/</span> AI IMAGE STUDIO</div><h1>Imagine it.<br><span>Create it.</span></h1><p>Bring your ideas to life with AI. Create striking visuals for brands, products, campaigns and social content — all from a simple text prompt.</p><div class="meta"><span class="pill">✦ Locally powered · SD 1.5</span><span class="pill"><b>2 free creations</b></span><span class="pill" id="enginePill">Checking local engine…</span></div></div><div class="hero-art" aria-hidden="true"><div class="art-glow"></div><div class="art-card art-card-back"><span>CREATIVE<br>WITHOUT<br>LIMITS</span><i>✳</i></div><div class="art-card art-card-front"><div class="art-orbit"></div><div class="art-sphere"></div><div class="art-caption"><span>YOUR NEXT IDEA</span><strong>Starts here.</strong></div></div><div class="art-tag">✦ MAKE SOMETHING<br>UNEXPECTED</div></div></section><section class="workspace"><div class="panel"><h2>Build your image</h2><label class="label" for="prompt">IMAGE PROMPT</label><textarea id="prompt" maxlength="1800" placeholder="A premium product photograph of a glass perfume bottle on sculptural beige stone, warm golden-hour studio lighting, editorial luxury campaign, realistic details..."></textarea><div class="row"><div><label class="label" for="ratio">ASPECT RATIO</label><select id="ratio"><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="3:2">Landscape · 3:2</option><option value="9:16">Story · 9:16</option></select></div><div><label class="label" for="style">VISUAL STYLE</label><select id="style"><option value="Photorealistic">Photorealistic</option><option value="Cinematic">Cinematic</option><option value="3D render">3D render</option><option value="Editorial design">Editorial</option><option value="Minimal product photography">Product photography</option><option value="Illustration">Illustration</option></select></div></div><button class="primary" id="generate">✦ Generate image</button><p class="hint">Generate 2 images free. After that, sign in to buy more image credits. ComfyUI must be running on this Mac.</p><div class="usage"><span><strong id="remaining">2 free generations</strong> remaining</span><span class="dots" id="dots"><i></i><i></i></span></div><div class="locked" id="locked"><strong>You've used your 2 free images.</strong><br>Sign in or create an account to continue with image credits.</div></div><div class="panel"><h2>Your creation</h2><div class="preview" id="preview"><div class="empty"><span class="spark">✧</span><strong>Your image will appear here</strong><span>Enter a prompt and generate your first visual.</span></div></div><div class="status" id="status" aria-live="polite"></div><div class="actions hidden" id="actions"><button class="secondary" id="download">↓ Download image</button><button class="secondary" id="new">Create another</button></div></div><div id="accountModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:18px"><div style="width:min(440px,100%);background:#1b1b1b;border:1px solid #444;border-radius:18px;padding:24px;max-height:90vh;overflow:auto"><button id="closeModal" class="secondary" style="float:right">✕</button><div class="eyebrow">KJS CREATIVE ACCOUNT</div><h2 id="accountTitle">Sign in to continue</h2><p class="hint">Your free images are used. Sign in or create an account to purchase credits.</p><label class="label" for="authEmail">EMAIL</label><input id="authEmail" type="email" autocomplete="email" style="width:100%;border:1px solid #3b3b3b;background:#111;color:#fff;border-radius:10px;padding:13px" placeholder="you@example.com"><label class="label" for="authPassword">PASSWORD</label><input id="authPassword" type="password" autocomplete="current-password" style="width:100%;border:1px solid #3b3b3b;background:#111;color:#fff;border-radius:10px;padding:13px" placeholder="At least 6 characters"><button class="primary" id="authSubmit">Sign in</button><button class="secondary" id="authToggle" style="width:100%;margin-top:10px">Create an account</button><p id="authStatus" class="status"></p><div id="packages" style="display:none;margin-top:20px"><h3>Choose image credits</h3><div style="display:grid;gap:10px"><button class="secondary pack" data-pack="starter">10 images · ₹99</button><button class="secondary pack" data-pack="creator">30 images · ₹249</button><button class="secondary pack" data-pack="studio">100 images · ₹699</button></div><p class="hint">Secure checkout powered by Razorpay.</p></div></div></div></section></main><footer class="footer">© 2026 KJS Creative · AI Image Studio</footer><script>
+.bridge-connect{margin-top:14px;max-width:620px;padding:13px 14px;border:1px solid #e6dfd4;border-radius:14px;background:#fffdf9}
+.bridge-connect label{display:block;font-size:9px;letter-spacing:.16em;font-weight:800;color:#777168;margin-bottom:8px}
+.bridge-connect-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.bridge-connect input{min-width:170px;flex:1;border:1px solid #e3dbcf;background:#faf8f4;color:#292722;border-radius:9px;padding:10px 11px;font:12px Inter,Arial,sans-serif}
+.bridge-connect .secondary{padding:10px 12px;font-size:10px;white-space:nowrap}
+.bridge-connect small{display:block;color:#827b71;font-size:10px;line-height:1.5;margin-top:8px}
+@media(max-width:420px){.bridge-connect-row{display:grid;grid-template-columns:1fr 1fr}.bridge-connect input{grid-column:1 / -1;width:100%;min-width:0}.bridge-connect .secondary{width:100%}}
+</style></head><body><header class="top"><a class="brand" href="/tools/">KJS <i>CREATIVE</i></a><a class="back" href="/tools/">← All tools</a></header><main class="wrap"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> KJS CREATIVE <span class="eyebrow-sep">/</span> AI IMAGE STUDIO</div><h1>Imagine it.<br><span>Create it.</span></h1><p>Bring your ideas to life with AI. Create striking visuals for brands, products, campaigns and social content — all from a simple text prompt.</p><div class="meta"><span class="pill">✦ Locally powered · SD 1.5</span><span class="pill"><b>2 free creations</b></span><span class="pill" id="enginePill">Checking local engine…</span></div>
+<div class="bridge-connect" aria-label="Connect your Mac AI engine">
+  <label for="bridgeUrlInput">CONNECT YOUR MAC</label>
+  <div class="bridge-connect-row">
+    <input id="bridgeUrlInput" type="url" autocomplete="url" placeholder="https://your-mac.your-tailnet.ts.net" aria-label="Private Tailscale URL for your Mac">
+    <button type="button" id="saveBridgeUrl" class="secondary">Connect</button>
+    <button type="button" id="resetBridgeUrl" class="secondary">This device</button>
+  </div>
+  <small>On iPhone, enter the private HTTPS address shown by Tailscale on your Mac. Both devices must be signed in to the same Tailscale network.</small>
+</div></div><div class="hero-art" aria-hidden="true"><div class="art-glow"></div><div class="art-card art-card-back"><span>CREATIVE<br>WITHOUT<br>LIMITS</span><i>✳</i></div><div class="art-card art-card-front"><div class="art-orbit"></div><div class="art-sphere"></div><div class="art-caption"><span>YOUR NEXT IDEA</span><strong>Starts here.</strong></div></div><div class="art-tag">✦ MAKE SOMETHING<br>UNEXPECTED</div></div></section><section class="workspace"><div class="panel"><h2>Build your image</h2><label class="label" for="prompt">IMAGE PROMPT</label><textarea id="prompt" maxlength="1800" placeholder="A premium product photograph of a glass perfume bottle on sculptural beige stone, warm golden-hour studio lighting, editorial luxury campaign, realistic details..."></textarea><div class="row"><div><label class="label" for="ratio">ASPECT RATIO</label><select id="ratio"><option value="1:1">Square · 1:1</option><option value="4:5">Portrait · 4:5</option><option value="3:2">Landscape · 3:2</option><option value="9:16">Story · 9:16</option></select></div><div><label class="label" for="style">VISUAL STYLE</label><select id="style"><option value="Photorealistic">Photorealistic</option><option value="Cinematic">Cinematic</option><option value="3D render">3D render</option><option value="Editorial design">Editorial</option><option value="Minimal product photography">Product photography</option><option value="Illustration">Illustration</option></select></div></div><button class="primary" id="generate">✦ Generate image</button><p class="hint">Generate 2 images free. After that, sign in to buy more image credits. ComfyUI must be running on this Mac.</p><div class="usage"><span><strong id="remaining">2 free generations</strong> remaining</span><span class="dots" id="dots"><i></i><i></i></span></div><div class="locked" id="locked"><strong>You've used your 2 free images.</strong><br>Sign in or create an account to continue with image credits.</div></div><div class="panel"><h2>Your creation</h2><div class="preview" id="preview"><div class="empty"><span class="spark">✧</span><strong>Your image will appear here</strong><span>Enter a prompt and generate your first visual.</span></div></div><div class="status" id="status" aria-live="polite"></div><div class="actions hidden" id="actions"><button class="secondary" id="download">↓ Download image</button><button class="secondary" id="new">Create another</button></div></div><div id="accountModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:18px"><div style="width:min(440px,100%);background:#1b1b1b;border:1px solid #444;border-radius:18px;padding:24px;max-height:90vh;overflow:auto"><button id="closeModal" class="secondary" style="float:right">✕</button><div class="eyebrow">KJS CREATIVE ACCOUNT</div><h2 id="accountTitle">Sign in to continue</h2><p class="hint">Your free images are used. Sign in or create an account to purchase credits.</p><label class="label" for="authEmail">EMAIL</label><input id="authEmail" type="email" autocomplete="email" style="width:100%;border:1px solid #3b3b3b;background:#111;color:#fff;border-radius:10px;padding:13px" placeholder="you@example.com"><label class="label" for="authPassword">PASSWORD</label><input id="authPassword" type="password" autocomplete="current-password" style="width:100%;border:1px solid #3b3b3b;background:#111;color:#fff;border-radius:10px;padding:13px" placeholder="At least 6 characters"><button class="primary" id="authSubmit">Sign in</button><button class="secondary" id="authToggle" style="width:100%;margin-top:10px">Create an account</button><p id="authStatus" class="status"></p><div id="packages" style="display:none;margin-top:20px"><h3>Choose image credits</h3><div style="display:grid;gap:10px"><button class="secondary pack" data-pack="starter">10 images · ₹99</button><button class="secondary pack" data-pack="creator">30 images · ₹249</button><button class="secondary pack" data-pack="studio">100 images · ₹699</button></div><p class="hint">Secure checkout powered by Razorpay.</p></div></div></div></section></main><footer class="footer">© 2026 KJS Creative · AI Image Studio</footer><script>
 const $=id=>document.getElementById(id);
-const LOCAL_AI_BRIDGE='http://127.0.0.1:8189';
+const DEFAULT_LOCAL_AI_BRIDGE='http://127.0.0.1:8189';
+function localBridgeUrl(){return (localStorage.getItem('kjs_ai_bridge_url')||DEFAULT_LOCAL_AI_BRIDGE).replace(/\\/+$/,'');}
+function normalizeBridgeUrl(value){
+  const u=new URL(value.trim());
+  if(u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname))return u.origin;
+  if(u.protocol==='https:'&&u.hostname.endsWith('.ts.net'))return u.origin;
+  throw new Error('Use http://127.0.0.1:8189 on this Mac, or your private https://YOUR-MAC.YOUR-TAILNET.ts.net address.');
+}
 let imageUrl='',busy=false,supabase=null,session=null,signup=false,engineOnline=false;
 let guestId=localStorage.getItem('kjs_ai_guest_id');
 if(!guestId){guestId=crypto.randomUUID();localStorage.setItem('kjs_ai_guest_id',guestId)}
@@ -77,9 +100,28 @@ function openAccount(){
   $('packages').style.display=session?'block':'none';
   $('accountTitle').textContent=session?'Buy image credits':'Sign in to continue';
 }
+$('bridgeUrlInput').value=localStorage.getItem('kjs_ai_bridge_url')||'';
+$('saveBridgeUrl').onclick=async()=>{
+  try{
+    const value=$('bridgeUrlInput').value.trim();
+    if(!value)throw new Error('Paste the private HTTPS Tailscale URL shown on your Mac.');
+    const normalized=normalizeBridgeUrl(value);
+    localStorage.setItem('kjs_ai_bridge_url',normalized);
+    $('status').textContent='Checking the Mac connection…';
+    $('enginePill').textContent='Connecting…';
+    if(await checkLocalEngine())$('status').textContent='Your Mac AI engine is connected.';
+    else $('status').textContent='Could not reach the Mac. Check Tailscale on both devices and confirm Serve is running.';
+  }catch(e){$('status').textContent=e.message||'Invalid Mac connection URL.';}
+};
+$('resetBridgeUrl').onclick=()=>{
+  localStorage.removeItem('kjs_ai_bridge_url');
+  $('bridgeUrlInput').value='';
+  $('status').textContent='Using this device’s local engine address.';
+  checkLocalEngine();
+};
 async function checkLocalEngine(){
   try{
-    const r=await fetch(LOCAL_AI_BRIDGE+'/health',{cache:'no-store'});
+    const r=await fetch(localBridgeUrl()+'/health',{cache:'no-store'});
     if(!r.ok)throw new Error('Local bridge is unavailable');
     const d=await r.json();
     engineOnline=!!d.comfyui;
@@ -145,7 +187,7 @@ $('generate').onclick=async()=>{
     const timer=setTimeout(()=>controller.abort(),360000);
     let r,d;
     try{
-      r=await fetch(LOCAL_AI_BRIDGE+'/generate',{
+      r=await fetch(localBridgeUrl()+'/generate',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify({prompt,style:$('style').value,ratio:$('ratio').value}),
