@@ -69,6 +69,7 @@ const sbConfig=fetch('/api/ai-image-config').then(r=>r.json()).then(async cfg=>{
   session=x.data.session;
   supabase.auth.onAuthStateChange((_e,s)=>{session=s;paint()});
   paint();
+  checkLocalEngine();
 }).catch(e=>{console.error(e);});
 
 function headers(){
