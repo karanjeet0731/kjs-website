@@ -107,48 +107,6 @@ def build_workflow(job):
     }
 
 
-def generate(job):
-    workflow = build_workflow(job)
-    queued = comfy("/prompt", {"prompt": workflow, "client_id": str(uuid.uuid4())}, timeout=30)
-    prompt_id = queued.get("prompt_id")
-    if not prompt_id:
-        raise RuntimeError("ComfyUI rejected workflow: " + json.dumps(queued)[:700])
-
-    deadline = time.time() + 600
-    image_rec = None
-    while time.time() < deadline:
-        history = comfy("/history/" + prompt_id, timeout=20)
-        item = history.get(prompt_id, {})
-        for output in item.get("outputs", {}).values():
-            imgs = output.get("images", [])
-            if imgs:
-                image_rec = imgs[0]
-                break
-        if image_rec:
-            break
-        status = item.get("status", {})
-        if status.get("status_str") == "error":
-            raise RuntimeError("ComfyUI generation failed: " + str(status.get("messages", []))[:900])
-        time.sleep(1)
-    if not image_rec:
-        raise RuntimeError("ComfyUI generation timed out after 10 minutes.")
-
-    query = urlencode({
-        "filename": image_rec["filename"],
-        "subfolder": image_rec.get("subfolder", ""),
-        "type": image_rec.get("type", "output"),
-    })
-    image = comfy("/view?" + query, timeout=60)
-    if not isinstance(image, (bytes, bytearray)):
-        # request_json decodes JSON; use raw HTTP for binary image response below.
-        req = Request(COMFY_URL + "/view?" + query, headers={"Accept": "image/png"})
-        with urlopen(req, timeout=60) as response:
-            image = response.read()
-    if not image or len(image) > 6 * 1024 * 1024:
-        raise RuntimeError("Generated PNG is empty or exceeds the 6 MB storage limit.")
-    return bytes(image)
-
-
 def comfy_image(job):
     # /view returns binary, so do not use the JSON helper.
     workflow = build_workflow(job)
