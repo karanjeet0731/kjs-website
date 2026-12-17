@@ -145,7 +145,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def _valid_host(self):
-        return self.headers.get("Host", "").split(":")[0] in ("127.0.0.1", "localhost")
+        # The bridge binds only to 127.0.0.1. Tailscale Serve proxies private
+        # tailnet HTTPS requests to this loopback port and may preserve the
+        # external *.ts.net Host header, so do not reject that proxy request.
+        # The private tailnet ACL + exact website Origin allowlist provide
+        # the cross-device access boundary. Never bind HOST to 0.0.0.0.
 
     def do_OPTIONS(self):
         if not self._valid_host() or not self._origin_allowed():
