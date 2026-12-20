@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KJS Creative — 3D Experience (Preview)</title>
+<meta name="description" content="KJS Creative — AI creative production, brand identity, UI/UX and motion.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060607">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%23fa3b21%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060607;--fg:#f2f1ed;--mute:#7d7c77;--line:rgba(242,241,237,.1);--accent:#fa3b21;
+  --sans:'Archivo','Helvetica Neue',Arial,sans-serif;--serif:'Playfair Display',Georgia,serif;
+  --gut:clamp(20px,5vw,80px);--scroll:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{font-family:var(--sans);font-weight:300;color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--accent)}
+::selection{background:var(--accent);color:#fff}
+
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+.no-webgl #gl{display:none}
+main{position:relative;z-index:1}
+
+#loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;letter-spacing:.2em;color:var(--mute);transition:opacity .8s,visibility 0s linear .8s}
+#loader:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.8);opacity:.4}}
+.ready #loader{opacity:0;visibility:hidden}
+#progress{position:fixed;left:0;top:0;height:1px;width:100%;transform-origin:left;transform:scaleX(var(--scroll));background:var(--accent);z-index:25}
+
+#nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:26px var(--gut);transition:padding .4s,background .4s}
+#nav.solid{padding-top:16px;padding-bottom:16px;background:linear-gradient(rgba(6,6,7,.85),rgba(6,6,7,0))}
+.brand{font-weight:500;letter-spacing:-.02em;font-size:17px}
+.brand b{color:var(--accent);font-weight:500}
+.links{display:flex;gap:34px;font-size:13px;color:var(--mute)}
+.links a{transition:color .3s}.links a:hover{color:var(--fg)}
+.talk{font-size:13px;border-bottom:1px solid var(--accent);padding-bottom:2px}
+@media (max-width:860px){.links{display:none}}
+
+.sec{position:relative;min-height:100vh;padding:140px var(--gut) 90px;display:flex;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+h1,h2{font-weight:400;letter-spacing:-.045em;line-height:.98}
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity 1.1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}
+[data-reveal].in{opacity:1;transform:none}
+[data-d="1"]{transition-delay:.12s}[data-d="2"]{transition-delay:.24s}
+
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:99px;font-size:14px;font-weight:400;transition:transform .3s,background .3s,color .3s}
+.btn-a{background:var(--fg);color:var(--bg)}
+.btn-a:hover{background:var(--accent);color:#fff;transform:translateY(-2px)}
+.btn-l{padding:14px 4px;color:var(--mute)}.btn-l:hover{color:var(--fg)}
+.ctas{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:40px}
+
+/* hero */
+#hero .wrap{max-width:640px}
+#hero h1{font-size:clamp(50px,7.4vw,118px);margin:24px 0 26px}
+#hero p{font-size:17px;line-height:1.6;color:var(--mute);max-width:420px}
+@media (max-width:760px){#hero{align-items:flex-end;padding-bottom:80px}#hero h1{font-size:clamp(44px,12.5vw,64px)}}
+
+/* about */
+#about{justify-content:flex-end}
+#about .wrap{max-width:560px}
+#about h2{font-size:clamp(36px,4.4vw,64px);margin:22px 0 24px}
+#about p{color:var(--mute);line-height:1.7;font-size:16px}
+.stats{display:flex;gap:clamp(28px,4vw,56px);margin-top:44px}
+.stats b{display:block;font-size:clamp(30px,3vw,44px);font-weight:400;letter-spacing:-.04em}
+.stats span{font-size:12px;color:var(--mute)}
+@media (max-width:760px){#about{align-items:flex-end}}
+
+/* services */
+#services{height:560vh}
+.sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;padding:120px var(--gut) 70px}
+#svc-panel{max-width:470px;--c:var(--accent)}
+#svc-no{display:block;font-family:var(--serif);font-style:italic;font-size:clamp(70px,8vw,120px);line-height:1;color:var(--c);margin:26px 0 8px;transition:color .6s}
+#svc-title{font-size:clamp(28px,3vw,42px);font-weight:400;letter-spacing:-.03em;margin-bottom:14px}
+#svc-desc{color:var(--mute);line-height:1.65;max-width:400px;min-height:5em}
+#svc-panel.swap #svc-no,#svc-panel.swap #svc-title,#svc-panel.swap #svc-desc{animation:sw .8s cubic-bezier(.2,.7,.2,1) both}
+#svc-panel.swap #svc-title{animation-delay:.05s}#svc-panel.swap #svc-desc{animation-delay:.1s}
+@keyframes sw{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#svc-dots{display:flex;gap:8px;margin-top:30px}
+#svc-dots i{width:18px;height:2px;background:var(--line);transition:background .4s,width .4s}
+#svc-dots i.on{background:var(--c);width:36px}
+@media (max-width:760px){#services .sticky{align-items:flex-end;padding-bottom:60px}#svc-no{font-size:64px;margin-top:14px}}
+
+/* work */
+#work{height:460vh}
+#work .sticky{flex-direction:column;align-items:stretch;justify-content:space-between;pointer-events:none}
+#work-cap{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+#wc-no{font-size:11px;letter-spacing:.24em;color:var(--mute)}
+#wc-title{font-size:clamp(22px,2.2vw,30px);font-weight:400;letter-spacing:-.02em}
+#wc-tag{font-size:13px;color:var(--mute)}
+#work-cap.swap>*{animation:sw .6s cubic-bezier(.2,.7,.2,1) both}
+#work-fallback{display:none}
+.no-webgl #work{height:auto}
+.no-webgl #work .sticky{position:static;height:auto}
+.no-webgl #work-cap{display:none}
+.no-webgl #work-fallback{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;padding:0 var(--gut) 80px}
+.wf-item{text-align:left}
+.wf-item img,.wf-item video{width:100%;aspect-ratio:5/8;object-fit:cover;display:block;border-radius:6px}
+.wf-item b{display:block;padding:10px 0;font-weight:400;font-size:14px}
+
+/* voices */
+#voices .wrap{width:100%;max-width:720px}
+.quote{position:relative;min-height:240px;margin-top:30px}
+.quote figure{position:absolute;inset:0;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s}
+.quote figure.on{opacity:1;transform:none}
+.quote blockquote{font-size:clamp(22px,2.4vw,34px);line-height:1.35;letter-spacing:-.02em;font-weight:300}
+.quote figcaption{margin-top:22px;font-size:13px;color:var(--mute)}
+.quote figcaption b{color:var(--fg);font-weight:400}
+@media (max-width:760px){.quote{min-height:330px}}
+
+/* team */
+#team{flex-direction:column;justify-content:center;align-items:stretch}
+#team h2{font-size:clamp(36px,4.4vw,64px);margin:22px 0 50px}
+.people{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,2vw,28px)}
+.person img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;border-radius:4px;filter:grayscale(1);transition:filter .6s}
+.person:hover img{filter:none}
+.person b{display:block;font-weight:400;font-size:14px;margin-top:12px}
+.person span{font-size:12px;color:var(--mute)}
+@media (max-width:1000px){.people{grid-template-columns:repeat(3,1fr)}}
+
+/* contact */
+#contact{flex-direction:column;justify-content:center;text-align:center}
+#contact h2{font-size:clamp(50px,7.6vw,124px);margin:24px 0 34px}
+.mail{font-size:clamp(18px,2vw,24px);border-bottom:1px solid var(--line);padding-bottom:4px;transition:border-color .3s}
+.mail:hover{border-color:var(--accent)}
+#contact .ctas{justify-content:center}
+footer.site{position:relative;z-index:1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:28px var(--gut);font-size:12px;color:var(--mute)}
+footer.site a:hover{color:var(--fg)}
+
+/* lightbox */
+#lightbox{position:fixed;inset:0;z-index:40;background:rgba(6,6,7,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:var(--gut);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s linear .4s}
+#lightbox.open{opacity:1;visibility:visible;transition:opacity .4s}
+#lb-media img,#lb-media video{max-height:80vh;max-width:88vw;border-radius:6px;display:block}
+#lb-title{font-size:15px;font-weight:400;color:var(--mute)}
+#lb-close{position:absolute;top:20px;right:var(--gut);font-size:13px;letter-spacing:.2em;color:var(--mute)}
+#lb-close:hover{color:var(--fg)}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="loader" role="status"><span id="loader-pct">0%</span></div>
+<div id="progress" aria-hidden="true"></div>
+
+<header id="nav">
+  <a class="brand" href="/3d/">KJS <b>Creative</b></a>
+  <nav class="links" aria-label="Sections">
+    <a href="#about">About</a><a href="#services">Services</a><a href="#work">Work</a><a href="#team">Team</a><a href="/">Classic site</a>
+  </nav>
+  <a class="talk" href="#contact">Let's talk</a>
+</header>
+
+<main>
+  <section class="sec" id="hero">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Creative studio · New Delhi</div>
+      <h1 data-reveal data-d="1">AI-powered creatives, <em>made for brands.</em></h1>
+      <p data-reveal data-d="2">AI visuals, brand design and video, guided by real creative direction.</p>
+      <div class="ctas" data-reveal data-d="2">
+        <a class="btn btn-a" href="#contact">Start a project</a>
+        <a class="btn btn-l" href="#work">See our work →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>About</div>
+      <h2 data-reveal data-d="1">We don't just make things look good. We make them <em>work.</em></h2>
+      <p data-reveal data-d="2">A full-service creative studio for startups and growing brands, pairing AI tools with thoughtful art direction.</p>
+      <div class="stats" data-reveal data-d="2">
+        <div><b>50+</b><span>Projects</span></div>
+        <div><b>25+</b><span>Clients</span></div>
+        <div><b>3+</b><span>Years</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" aria-label="Services">
+    <div class="sticky">
+      <div id="svc-panel" aria-live="polite">
+        <div class="eyebrow">Services</div>
+        <span id="svc-no">01</span>
+        <h3 id="svc-title"></h3>
+        <p id="svc-desc"></p>
+        <div id="svc-dots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" aria-label="Selected work">
+    <div class="sticky">
+      <div class="eyebrow">Selected work</div>
+      <div id="work-cap" aria-live="polite"><span id="wc-no"></span><span id="wc-title"></span><span id="wc-tag"></span></div>
+    </div>
+    <div id="work-fallback"></div>
+  </section>
+
+  <section class="sec" id="voices">
+    <div class="wrap">
+      <div class="eyebrow" data-reveal>Kind words</div>
+      <div class="quote" data-reveal data-d="1">
+        <figure class="on"><blockquote>“The creativity, quality, and responsiveness were impressive — the designs exceeded every expectation.”</blockquote><figcaption><b>YSS — Your Scent Stories</b> · Brand Identity + Social</figcaption></figure>
+        <figure><blockquote>“Karanjeet excels at turning raw shoots into impactful reels and well-structured carousels.”</blockquote><figcaption><b>The Bamboo Co.</b> · Motion + Creatives</figcaption></figure>
+        <figure><blockquote>“They understood our requirements and delivered on time — neat, cohesive branding.”</blockquote><figcaption><b>The Ardour and Co.</b> · Branding + Design System</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="team">
+    <div class="eyebrow" data-reveal>Team</div>
+    <h2 data-reveal data-d="1">The people behind <em>the work.</em></h2>
+    <div class="people" data-reveal data-d="2">
+      <div class="person"><img src="/karanjeet.jpg" alt="Karanjeet Singh" loading="lazy"><b>Karanjeet Singh</b><span>Founder &amp; CEO</span></div>
+      <div class="person"><img src="/dilpreet.jpg" alt="CA Dilpreet Singh" loading="lazy"><b>CA Dilpreet Singh</b><span>Co-Founder, Finance</span></div>
+      <div class="person"><img src="/jaskirat.jpg" alt="Jaskirat Kaur" loading="lazy"><b>Jaskirat Kaur</b><span>Creative Director</span></div>
+      <div class="person"><img src="/juhi.jpg" alt="Juhi" loading="lazy"><b>Juhi</b><span>Performance Marketing</span></div>
+      <div class="person"><img src="/gaurav.jpg" alt="Gaurav Kumar" loading="lazy"><b>Gaurav Kumar</b><span>Web Developer</span></div>
+      <div class="person"><img src="/neetu.jpg" alt="Neetu" loading="lazy"><b>Neetu</b><span>Brand Storyteller</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact">
+    <div class="eyebrow" data-reveal>Contact</div>
+    <h2 data-reveal data-d="1">Got an idea?<br><em>Let's build it.</em></h2>
+    <a class="mail" href="mailto:work@kjscreative.in" data-reveal data-d="2">work@kjscreative.in</a>
+    <div class="ctas" data-reveal data-d="2">
+      <a class="btn btn-a" href="/get-started/">Start a project</a>
+      <a class="btn btn-l" href="https://wa.me/918076251047" target="_blank" rel="noopener">WhatsApp →</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <span>© 2026 KJS Creative · Tilak Nagar, New Delhi</span>
+  <span><a href="https://www.instagram.com/kjscreative.in/" target="_blank" rel="noopener">Instagram</a> · <a href="tel:+918076251047">+91 80762 51047</a> · <a href="/">Classic site</a></span>
+</footer>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Project preview">
+  <button id="lb-close" aria-label="Close">CLOSE</button>
+  <div id="lb-media"></div>
+  <p id="lb-title"></p>
+</div>
+
+<script>
+  // rotate the testimonials
+  (function(){var f=document.querySelectorAll('.quote figure'),i=0;setInterval(function(){f[i].classList.remove('on');i=(i+1)%f.length;f[i].classList.add('on')},6000)})();
+</script>
+<script type="module" src="/3d/app.js"></script>
+</body>
+</html>
