@@ -3102,7 +3102,8 @@ input, textarea, select { width:100%; }
 <section class="kx-services" id="projects" aria-label="Our Projects">
   <div class="kx-gl" aria-hidden="true"></div>
 
-  <div class="kx-top"><h2 class="kx-label">Our Projects</h2><p class="kx-hint">Hover a card to pause</p></div>
+  <div class="kx-top"><h2 class="kx-label">Our Projects</h2><p class="kx-eyebrow"><span aria-hidden="true"></span>Selected work</p><p class="kx-hint">Hover to pause · ← → to browse</p></div>
+  <div class="kx-vignette" aria-hidden="true"></div>
   <ol class="kx-list">
     <li class="kx-item" data-no="01" data-a="#3b2f4a" data-b="#d9a07a" data-media="No-Drama-llama.jpg" data-pts="AI product visuals, Campaign concepts, Product films, Ad creatives" data-cta="View services">
       <h3>AI Creative Production</h3><p>AI product visuals, campaign concepts and short-form brand videos, shaped by human creative direction.</p><a href="index.html#services">View services ↗</a>
@@ -3142,9 +3143,12 @@ input, textarea, select { width:100%; }
     </li>
   </ol>
   <div class="kx-info" aria-live="polite">
-    <p class="kx-num">01 / 06</p>
-    <p class="kx-desc"></p>
-    <a class="kx-cta" href="#contact">View work ↗</a>
+    <div class="kx-meta"><p class="kx-num">01 / 12</p><h3 class="kx-ttl"></h3><p class="kx-desc"></p></div>
+    <div class="kx-side">
+      <div class="kx-progress" aria-hidden="true"><span></span></div>
+      <div class="kx-ctrls"><button type="button" class="kx-prev" aria-label="Previous project">←</button><button type="button" class="kx-next" aria-label="Next project">→</button></div>
+      <a class="kx-cta" href="#contact">View work ↗</a>
+    </div>
   </div>
 </section>
 
@@ -4561,7 +4565,18 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     const CW = 2.4, CH = PORTRAIT ? PHONE_CARD_HEIGHT : 2.2, R = 4.2, DC = 5.2, GAP = .14, STEP = (CW + GAP) / R;
     const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x0d0d0d, 7, 24);
     const cam = new THREE.PerspectiveCamera(38, 1, .1, 60);
-    const grid = new THREE.GridHelper(80, 80, 0x242424, 0x1a1a1a); grid.position.y = -1.5; scene.add(grid);
+    const grid = new THREE.GridHelper(80, 80, 0x2a2a2a, 0x171717); grid.position.y = -1.5; grid.material.transparent = true; grid.material.opacity = .7; scene.add(grid);
+    const FLOOR = -1.5;
+    const mkTex = (w, h, paint) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; paint(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.minFilter = THREE.LinearFilter; return t; };
+    // fade mask for floor reflections (bright near the floor, gone further down)
+    const fadeTex = mkTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(.55, '#000'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    // soft glow behind the active card, tinted by that project's colour
+    const glowTex = mkTex(512, 512, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, color: 0xe8502f }));
+    glow.position.set(0, .1, -DC - 2.6); scene.add(glow);
+    const glowCol = new THREE.Color(0xe8502f), brand = new THREE.Color(0xe8502f), tmpCol = new THREE.Color();
+    const intro = { v: 0, t: 0 };
+    ScrollTrigger.create({ trigger: sec, start: 'top 95%', end: 'top 15%', onUpdate: s => { intro.t = s.progress; }, onRefresh: s => { intro.t = s.progress; } });
     const wall = new THREE.Group(); wall.position.z = R - DC; scene.add(wall);
     const vids = document.createElement('div'); vids.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
     host.appendChild(vids);
@@ -4577,7 +4592,9 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
       for (let v = 0; v < p.count; v++) { const th = p.getX(v) / R; p.setXYZ(v, R * Math.sin(th), p.getY(v), -R * Math.cos(th)); }
       const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.FrontSide, fog: false });
       const mesh = new THREE.Mesh(geo, mat); mesh.rotation.y = -i * STEP; wall.add(mesh);
-      const c = { i, cv, g: cv.getContext('2d'), tex, mesh, mat, items: [], k: 0, dirty: true, hov: 0,
+      const rmat = new THREE.MeshBasicMaterial({ map: tex, alphaMap: fadeTex, transparent: true, opacity: .24, side: THREE.DoubleSide, depthWrite: false, fog: false });
+      const refl = new THREE.Mesh(geo, rmat); refl.scale.y = -1; refl.position.y = 2 * FLOOR - .02; mesh.add(refl);
+      const c = { i, cv, g: cv.getContext('2d'), tex, mesh, mat, rmat, refl, items: [], k: 0, dirty: true, hov: 0,
         title: li.querySelector('h3').textContent, no: li.dataset.no, a: li.dataset.a, b: li.dataset.b, pts: li.dataset.pts,
         desc: li.querySelector('p').textContent, cta: li.dataset.cta, files: li.dataset.media.split(',')[0] };
       li.dataset.media.split(',').forEach(src => {
@@ -4601,21 +4618,28 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
         if (iw) { const s = Math.max(W / iw, H / ih); g.drawImage(m, (W - iw * s) / 2, (H - ih * s) / 2, iw * s, ih * s); }
         if (!m._chk) { m._chk = 1; try { g.getImageData(0, 0, 1, 1); } catch (e) { c.items = []; c.k = 0; g.restore(); return draw(c); } }
       } else {
-        g.textAlign = 'center'; g.font = '600 320px ' + F; g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.35)'; g.strokeText(c.no, W / 2, H / 2 + 60);
-        g.font = '24px ' + F; g.fillStyle = 'rgba(255,255,255,.6)'; g.fillText('Add ' + c.files, W / 2, H / 2 + 130);
+        // designed title card while the media is missing / loading
+        const rg = g.createRadialGradient(W * .75, H * .2, 0, W * .75, H * .2, W * .9); rg.addColorStop(0, 'rgba(255,255,255,.22)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+        g.textAlign = 'left'; g.font = '600 380px ' + F; g.lineWidth = 2.5; g.strokeStyle = 'rgba(255,255,255,.28)'; g.strokeText(c.no, 40, H * .62);
+        g.font = '600 26px ' + F; g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText('KJS CREATIVE  ·  ' + (c.pts || '').split(',')[0].toUpperCase(), 64, 92);
+        g.font = '500 64px ' + F; g.fillStyle = '#fff'; g.fillText(c.title, 64, H - 150);
+        g.font = '28px ' + F; g.fillStyle = 'rgba(255,255,255,.65)'; g.fillText('Coming soon', 64, H - 98);
       }
+      // bottom shade so the card reads as a photo print, plus a fine inner edge
+      const sh = g.createLinearGradient(0, H * .55, 0, H); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.38)'); g.fillStyle = sh; g.fillRect(0, H * .55, W, H * .45);
       
       g.textAlign = 'left'; g.fillStyle = '#fff'; if (SHOW_NAMES) { g.font = '500 56px ' + F; g.fillText(c.title, 52, H - 92); }
       
-      g.fillStyle = '#0d0d0d'; g.beginPath(); g.arc(W - 86, H - 86, 38, 0, 7); g.fill();
-      g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '600 38px ' + F; g.fillText('→', W - 86, H - 73);
-      g.restore(); c.tex.needsUpdate = true; c.dirty = false;
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(W - 86, H - 86, 38, 0, 7); g.fill();
+      g.fillStyle = '#0d0d0d'; g.textAlign = 'center'; g.font = '600 38px ' + F; g.fillText('↗', W - 86, H - 73);
+      g.restore(); g.save(); rr(g, 1.5, 1.5, W - 3, H - 3, 43); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(); g.restore(); c.tex.needsUpdate = true; c.dirty = false;
     }
     document.fonts && document.fonts.ready.then(() => cards.forEach(c => c.dirty = true));
 
     // active card handling
     let cur = -1;
-    function fill() { const c = cards[cur]; info.num.textContent = pad(cur + 1) + ' / ' + pad(n); info.desc.textContent = c.desc; info.cta.textContent = c.cta + ' ↗'; }
+    const ttl = sec.querySelector('.kx-ttl'), bar = sec.querySelector('.kx-progress span');
+    function fill() { const c = cards[cur]; info.num.textContent = pad(cur + 1) + ' / ' + pad(n); if (ttl) ttl.textContent = c.title; info.desc.textContent = c.desc; info.cta.textContent = c.cta + ' ↗'; if (bar) bar.style.transform = 'scaleX(' + ((cur + 1) / n) + ')'; }
     function activate(i) {
       const first = cur === -1; cur = i;
       cards.forEach(c => c.items.forEach(el => { if (el.tagName === 'VIDEO') { if (cd(c.i, cur) <= 1) el.play().catch(() => {}); else el.pause(); } }));
@@ -4637,6 +4661,13 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     const st = { pos: 0 }; let paused = false, moving = false, speed = 0;
     const SPEED = .22; // cards per second (continuous drift)
     const goTo = t => { moving = true; gsap.to(st, { pos: t, duration: 1.3, ease: 'power3.inOut', overwrite: true, onComplete: () => { moving = false; st.pos = ((st.pos % n) + n) % n; } }); };
+    const step = d => { if (moving) return; goTo(Math.round(st.pos) + d); hold = performance.now() + 4500; };
+    let hold = 0; // brief pause in autoplay after a manual step
+    const prevB = sec.querySelector('.kx-prev'), nextB = sec.querySelector('.kx-next');
+    const onPrev = () => step(-1), onNext = () => step(1);
+    prevB && prevB.addEventListener('click', onPrev); nextB && nextB.addEventListener('click', onNext);
+    const onKey = e => { if (!live) return; const r = sec.getBoundingClientRect(); if (r.top > innerHeight * .4 || r.bottom < innerHeight * .6) return; if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); };
+    addEventListener('keydown', onKey);
 
     // pointer: parallax, hover, click
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(9, 9), mouse = { x: 0, y: 0 };
@@ -4666,33 +4697,40 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     function frame() {
       if (!live) { frame.t = 0; return; }
       const now = performance.now(), dt = Math.min((now - (frame.t || now)) / 1000, .25); frame.t = now;
-      paused = fine ? hover >= 0 : touching; // stops only while the pointer is on a card
+      paused = (fine ? hover >= 0 : touching) || now < hold; // stops while the pointer is on a card, or just after a manual step
+      intro.v += (intro.t - intro.v) * Math.min(1, dt * 5); const iv = ease(Math.min(1, Math.max(0, intro.v)));
       speed += ((paused ? 0 : SPEED) - speed) * Math.min(1, dt * 4); // eases to a stop on hover, eases back in after
       if (!moving) { st.pos += speed * dt; if (st.pos >= n) st.pos -= n; }
       const act = ((Math.round(st.pos) % n) + n) % n; if (act !== cur) activate(act);
       if (fine) { const h = pick(); if (h !== hover) { hover = h; document.body.style.cursor = ''; if (curEl) curEl.classList.toggle('hovered', h >= 0); if (curTxt) { curTxt.textContent = 'VIEW'; curTxt.style.opacity = h >= 0 ? '1' : '0'; } } }
       cards.forEach(c => {
         const rel = ((c.i - st.pos + n / 2) % n + n) % n - n / 2;
-        c.mesh.rotation.y = -rel * STEP;
+        c.mesh.rotation.y = -rel * STEP * (.45 + .55 * iv); // cards fan out as the section scrolls in
         const a = ease(Math.min(Math.abs(rel), 1));
         c.hov += ((c.i === hover ? 1 : 0) - c.hov) * .12;
         c.mesh.visible = Math.abs(rel * STEP) < 1.7;
-        const s = 1 + .05 * (1 - a) + .025 * c.hov; c.mesh.scale.set(s, s, 1);
-        c.mat.color.setScalar(.5 + .5 * (1 - a));
+        const s = 1 + .09 * (1 - a) + .03 * c.hov; c.mesh.scale.set(s, s, 1);
+        c.mat.color.setScalar(.32 + .68 * (1 - a) + .1 * c.hov * a);
+        c.rmat.color.copy(c.mat.color); c.rmat.opacity = .24 * (.4 + .6 * (1 - a));
         const vid = c.items[c.k] && c.items[c.k].tagName === 'VIDEO' && cd(c.i, cur) <= 1;
         if (c.dirty || vid) draw(c);
       });
-      cam.position.x += (mouse.x * .22 - cam.position.x) * .06;
-      cam.position.y += (.35 + mouse.y * .1 - cam.position.y) * .06;
-      cam.lookAt(0, 0, -DC);
+      // glow follows the active project's colour
+      if (cur >= 0) { tmpCol.set(cards[cur].b).lerp(brand, .45); glowCol.lerp(tmpCol, Math.min(1, dt * 2.5)); glow.material.color.copy(glowCol); }
+      glow.material.opacity = (.38 + .08 * Math.sin(now / 900)) * iv;
+      wall.position.y = -.55 * (1 - iv);
+      cam.position.x += (mouse.x * .3 - cam.position.x) * .06;
+      cam.position.y += (.2 + mouse.y * .14 - cam.position.y) * .06;
+      cam.position.z = cam.userData.z + (PORTRAIT ? .9 : 1.1) + 2.4 * (1 - iv);
+      cam.lookAt(0, PORTRAIT ? -.95 : -.42, -DC);
       renderer.render(scene, cam);
     }
     gsap.ticker.add(frame);
 
     return () => {
-      gsap.ticker.remove(frame); clearInterval(cycle); io.disconnect(); removeEventListener('resize', resize);
+      gsap.ticker.remove(frame); clearInterval(cycle); io.disconnect(); removeEventListener('resize', resize); removeEventListener('keydown', onKey); prevB && prevB.removeEventListener('click', onPrev); nextB && nextB.removeEventListener('click', onNext);
       host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave); host.removeEventListener('click', onClick); host.removeEventListener('pointerdown', onDown); host.removeEventListener('pointerup', onUp); host.removeEventListener('pointercancel', onUp); gsap.killTweensOf(st);
-      cards.forEach(c => { c.items.forEach(el => el.pause && el.pause()); c.tex.dispose(); c.mesh.geometry.dispose(); c.mat.dispose(); });
+      cards.forEach(c => { c.items.forEach(el => el.pause && el.pause()); c.tex.dispose(); c.mesh.geometry.dispose(); c.mat.dispose(); c.rmat.dispose(); }); fadeTex.dispose(); glowTex.dispose(); glow.geometry.dispose(); glow.material.dispose();
       renderer.dispose(); host.innerHTML = ''; sec.classList.remove('kx-gl-on'); gsap.set(info.box, { clearProps: 'all' });
     };
   });
@@ -5276,6 +5314,37 @@ nav.scrolled::after{opacity:0}
   .pro-hero-title{letter-spacing:-.05em}
   .pro-hero-foot{flex-direction:column;align-items:flex-start}
   .pro-btn{padding:.9rem 1.35rem}
+}
+
+/* ===== 3D gallery: cinematic caption, controls, vignette ===== */
+.kx-eyebrow,.kx-vignette{display:none}
+.kx-gl-on .kx-eyebrow{display:inline-flex;align-items:center;gap:.6rem;margin:0;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:600}
+.kx-gl-on .kx-eyebrow span{width:22px;height:1.5px;background:var(--pro-accent-2)}
+.kx-gl-on .kx-hint{color:rgba(255,255,255,.45)!important;font-size:.72rem!important;letter-spacing:.08em!important}
+.kx-gl-on .kx-vignette{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(13,13,13,.75) 100%),linear-gradient(180deg,rgba(13,13,13,.55) 0%,transparent 18%,transparent 62%,rgba(13,13,13,.92) 100%)}
+.kx-gl-on .kx-info{display:flex!important;align-items:flex-end;justify-content:space-between;gap:2.5rem;bottom:6.4rem!important}
+.kx-meta{min-width:0;max-width:760px}
+.kx-gl-on .kx-num{margin:0 0 .5rem;color:var(--pro-accent-2)!important;font-weight:600!important;letter-spacing:.22em!important;font-size:.74rem!important}
+.kx-ttl{margin:0;font-family:var(--sans);font-weight:500;font-size:clamp(2rem,3.8vw,3.6rem);line-height:1;letter-spacing:-.05em;color:#fff}
+.kx-gl-on .kx-desc{margin:.8rem 0 0;font-size:.95rem!important;color:rgba(255,255,255,.62)!important;max-width:56ch;line-height:1.6}
+.kx-side{display:flex;align-items:center;gap:1rem;flex:none}
+.kx-progress{width:120px;height:2px;background:rgba(255,255,255,.14);border-radius:2px;overflow:hidden}
+.kx-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--pro-accent-2),var(--pro-accent));transform-origin:left;transform:scaleX(0);transition:transform .6s var(--pro-ease)}
+.kx-ctrls{display:flex;gap:.45rem}
+.kx-ctrls button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#fff;font-size:1.05rem;display:grid;place-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,border-color .2s,transform .25s var(--pro-ease)}
+.kx-ctrls button:hover{background:#fff;color:#0d0d0d;border-color:#fff;transform:scale(1.06)}
+.kx-gl-on .kx-cta{border-radius:999px!important;padding:.85rem 1.4rem!important;background:#fff;color:#0d0d0d!important;border-color:#fff!important;font-weight:600;font-size:.85rem}
+.kx-gl-on .kx-cta:hover{background:var(--pro-accent)!important;border-color:var(--pro-accent)!important;color:#fff!important}
+@media (max-width:767px){
+  .kx-gl-on .kx-info{flex-direction:column;align-items:stretch;gap:1rem;bottom:5.6rem!important}
+  .kx-ttl{font-size:clamp(1.7rem,8vw,2.4rem)}
+  .kx-gl-on .kx-desc{display:none}
+  .kx-side{justify-content:space-between}
+  .kx-progress{flex:1}
+  .kx-ctrls button{width:42px;height:42px}
+  .kx-side{flex-wrap:wrap;gap:.75rem}
+  .kx-gl-on .kx-cta{flex:1 0 100%;display:flex;justify-content:center;padding:.8rem 1.1rem!important;font-size:.8rem}
+  .kx-gl-on .kx-hint{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){.pro-hero-glow,.pro-dot,.pro-hero-inner,.pro-hero-foot{animation:none!important}}
 </style>
