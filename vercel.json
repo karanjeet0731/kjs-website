@@ -1,6 +1,11 @@
 {
+  "functions": {
+    "api/blog-post.js": { "includeFiles": "{blog/index.html,404.html}" }
+  },
   "routes": [
     { "handle": "filesystem" },
-    { "src": "/(.*)", "dest": "/index.html" }
+    { "src": "/sitemap.xml", "dest": "/api/sitemap" },
+    { "src": "/blog/([a-z0-9-]+)/?", "dest": "/api/blog-post?slug=$1" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
   ]
 }

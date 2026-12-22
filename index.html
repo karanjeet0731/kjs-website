@@ -13,31 +13,63 @@
 <meta property="og:title" content="AI Creative Studio in Delhi | KJS Creative">
 <meta property="og:description" content="AI product visuals, short-form videos, brand identity and social creatives—guided by creative direction.">
 <meta property="og:url" content="https://kjscreative.in/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://kjscreative.in/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KJS Creative — AI-powered creatives, made for brands.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Creative Studio in Delhi | KJS Creative">
 <meta name="twitter:description" content="AI product visuals, short-form videos, brand identity and social creatives—guided by creative direction.">
+<meta name="twitter:image" content="https://kjscreative.in/og-image.jpg">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "KJS Creative",
-  "url": "https://kjscreative.in/",
-  "email": "work@kjscreative.in",
-  "telephone": "+918076251047",
-  "description": "AI-powered creative studio in New Delhi offering AI creative production, AI video content, brand identity, graphic design, UI/UX design and social media creatives.",
-  "areaServed": [
-    { "@type": "City", "name": "New Delhi" },
-    { "@type": "Country", "name": "India" }
-  ],
-  "serviceType": ["AI Creative Production", "AI Video Production", "AI Product Visuals", "Brand Identity Design", "Graphic Design", "UI/UX Design", "Social Media Creatives"],
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "New Delhi",
-    "addressRegion": "Delhi",
-    "addressCountry": "IN"
-  }
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://kjscreative.in/#business",
+      "name": "KJS Creative",
+      "url": "https://kjscreative.in/",
+      "logo": "https://kjscreative.in/icon-512.png",
+      "image": "https://kjscreative.in/og-image.jpg",
+      "email": "work@kjscreative.in",
+      "telephone": "+918076251047",
+      "foundingDate": "2021",
+      "founder": { "@type": "Person", "name": "Karanjeet Singh" },
+      "description": "AI-powered creative studio in New Delhi offering AI creative production, AI video content, brand identity, graphic design, UI/UX design and social media creatives.",
+      "areaServed": [
+        { "@type": "City", "name": "New Delhi" },
+        { "@type": "Country", "name": "India" }
+      ],
+      "serviceType": ["AI Creative Production", "AI Video Production", "AI Product Visuals", "Brand Identity Design", "Graphic Design", "UI/UX Design", "Social Media Creatives", "Shopify & WordPress Development", "Performance Marketing"],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Tilak Nagar, New Delhi",
+        "addressRegion": "Delhi",
+        "addressCountry": "IN"
+      },
+      "sameAs": [
+        "https://www.instagram.com/kjscreative.in/",
+        "https://www.facebook.com/profile.php?id=100092027042143"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://kjscreative.in/#website",
+      "url": "https://kjscreative.in/",
+      "name": "KJS Creative",
+      "publisher": { "@id": "https://kjscreative.in/#business" },
+      "inLanguage": "en-IN"
+    }
+  ]
 }
 </script>
 <style>
@@ -2723,12 +2755,12 @@ html.kx-lock { overflow: hidden !important; }
 @keyframes kxGrain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
 #kx-intro .kx-it{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;z-index:1;transition:opacity .6s ease,transform .9s cubic-bezier(.76,0,.24,1),filter .6s ease}
 #kx-intro.done .kx-it{opacity:0;transform:scale(1.06) translateY(-2%);filter:blur(6px)}
-#kx-intro .kx-it h1{margin:0;font-size:clamp(3.2rem,12vw,10rem);font-weight:500;letter-spacing:-.06em;line-height:.95;white-space:nowrap}
+#kx-intro .kx-it .kx-h1{margin:0;font-size:clamp(3.2rem,12vw,10rem);font-weight:500;letter-spacing:-.06em;line-height:.95;white-space:nowrap}
 #kx-intro .kx-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .04em .08em}
 #kx-intro .kx-w>*{display:inline-block;transform:translateY(110%);transition:transform 1.15s cubic-bezier(.2,.9,.2,1)}
 #kx-intro .kx-w:nth-child(2)>*{transition-delay:.12s}
 #kx-intro.on .kx-w>*{transform:none}
-#kx-intro .kx-it h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em;font-size:1.08em;background:linear-gradient(100deg,#ffc2a8 0%,#ff7a4d 45%,#e8502f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.05em}
+#kx-intro .kx-it .kx-h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em;font-size:1.08em;background:linear-gradient(100deg,#ffc2a8 0%,#ff7a4d 45%,#e8502f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.05em}
 #kx-intro .kx-kick,#kx-intro .kx-tag{opacity:0;transform:translateY(10px);transition:opacity .9s ease .55s,transform .9s cubic-bezier(.2,.9,.2,1) .55s}
 #kx-intro.on .kx-kick,#kx-intro.on .kx-tag{opacity:1;transform:none}
 #kx-intro .kx-kick{display:flex;align-items:center;gap:.9rem;margin:0 0 1.6rem;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.55)}
@@ -3039,7 +3071,7 @@ input, textarea, select { width:100%; }
 <body>
 <!-- INTRO -->
 <div id="kx-intro" aria-hidden="true"><div class="kx-glow"></div><canvas id="kx-ic"></canvas><div class="kx-grain"></div>
-  <div class="kx-it"><p class="kx-kick"><span>New Delhi</span><i></i><span>Est. 2021</span></p><h1><span class="kx-w"><span>KJS</span></span> <span class="kx-w"><em>Creative</em></span></h1><p class="kx-tag">AI Creative · Brand Design · Motion</p></div>
+  <div class="kx-it"><p class="kx-kick"><span>New Delhi</span><i></i><span>Est. 2021</span></p><div class="kx-h1"><span class="kx-w"><span>KJS</span></span> <span class="kx-w"><em>Creative</em></span></div><p class="kx-tag">AI Creative · Brand Design · Motion</p></div>
   <div class="kx-load"><span class="kx-count">000</span><span class="kx-bar"><i></i></span><span class="kx-lbl">Loading experience</span></div>
   <button id="kx-skip" type="button">Skip intro</button></div>
 <script>try{if(sessionStorage.getItem('kjsIntro')&&!/[?&]intro/.test(location.search))document.getElementById('kx-intro').remove()}catch(e){}</script>
@@ -3313,10 +3345,10 @@ input, textarea, select { width:100%; }
   </div>
  
   <div>
-    <h1 class="hero-title reveal">
+    <h2 class="hero-title reveal">
       AI-Powered <span class="italic">Creatives.</span><br>
       Made for <span class="accent-word" id="accentWord">Brands.</span>
-    </h1>
+    </h2>
     <div class="hero-bottom reveal d2">
       <p class="hero-desc">
         AI product visuals, campaign-ready videos and brand design—guided by creative direction and built for modern marketing.
@@ -5214,8 +5246,9 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     overlay.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';
     markSeen();
+    // focus the field on desktop only; on phones it would pop the keyboard open
     const first=form.querySelector('input[name="name"]');
-    if(first)first.focus();
+    if(first&&matchMedia('(pointer:fine)').matches)first.focus();
   }
   function dismiss(){
     overlay.classList.remove('is-open');
@@ -5226,7 +5259,21 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
   close.addEventListener('click',dismiss);
   overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open'))dismiss()});
-  window.setTimeout(open,8000);
+  // Open only for engaged visitors (not on page load): after 20s AND half-way down the page,
+  // or when a desktop visitor moves to leave the tab. Search engines penalise popups that
+  // cover content as soon as a mobile visitor arrives.
+  (function(){
+    const t0=Date.now();let done=false;
+    function fire(){if(done)return;done=true;window.removeEventListener('scroll',onScroll);document.removeEventListener('mouseout',onLeave);open();}
+    function onScroll(){
+      if(Date.now()-t0<20000)return;
+      const h=document.documentElement.scrollHeight-innerHeight;
+      if(h>0&&scrollY/h>=0.5)fire();
+    }
+    function onLeave(e){if(!e.relatedTarget&&e.clientY<=0&&Date.now()-t0>15000)fire();}
+    window.addEventListener('scroll',onScroll,{passive:true});
+    if(matchMedia('(pointer:fine)').matches)document.addEventListener('mouseout',onLeave);
+  })();
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(submit.disabled)return;
