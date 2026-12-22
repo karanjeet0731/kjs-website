@@ -228,7 +228,7 @@ export default function Leads() {
       <button aria-label="Dismiss" onClick={() => setNotice(null)}>✕</button>
     </div>}
 
-    {emailLead && <EmailComposer leadId={emailLead.id} leadName={emailLead.name} email={emailLead.email || null} onClose={() => setEmailLead(null)}
+    {emailLead && <EmailComposer lead={emailLead} onClose={() => setEmailLead(null)}
       onSent={result => setRows(prev => prev.map(x => x.id === emailLead.id ? { ...x, log: result.log, status: result.status } : x))} />}
   </>
 }
