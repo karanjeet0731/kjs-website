@@ -639,6 +639,12 @@ footer {
   footer { padding: 1.5rem; flex-direction: column; text-align: center; }
 }
 </style>
+<style id="kjs-mobile-fixes">
+/* 16px fields stop iPhone Safari zooming in on tap */
+@media (max-width:768px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important;font-weight:400}}
+@media (max-width:768px){.tool-section{min-height:0;padding-top:2rem;padding-bottom:2rem}}
+@media (hover:none){.cursor,.cursor-text{display:none!important}}
+</style>
 </head>
 <body>
 

@@ -1460,6 +1460,12 @@ footer {
   button { cursor: none; }
 }
 </style>
+<style id="kjs-mobile-fixes">
+/* 16px fields stop iPhone Safari zooming in on tap */
+@media (max-width:768px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important;font-weight:400}}
+@media (max-width:1024px){.stat-item:first-child{padding-left:1rem}}
+@media (max-width:768px){.stat-item:first-child{padding-left:.8rem}}
+</style>
 </head>
 <body>
 

@@ -3067,6 +3067,10 @@ input, textarea, select { width:100%; }
 }
 </style>
 
+<style id="kjs-mobile-fixes">
+/* 16px fields stop iPhone Safari zooming in on tap */
+@media (max-width:768px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea{font-size:16px!important}}
+</style>
 </head>
 <body>
 <!-- INTRO -->
@@ -5361,6 +5365,27 @@ nav.scrolled::after{opacity:0}
 .hscroll-card-body{color:#5b5b55!important;line-height:1.65!important;font-size:.95rem!important}
 .hscroll-card-tag{border-radius:999px!important}
 .hscroll-drag-hint{border:1px solid var(--pro-line);border-radius:999px;padding:.5rem .9rem}
+/* Services cards on phones and tablets: real padding, gaps and full text */
+@media (max-width:768px){
+  footer{padding-bottom:6.5rem!important} /* keep links clear of the floating buttons */
+  .about .hero-cta{border-radius:0!important}
+  .hscroll-section{padding:3rem 0}
+  .hscroll-header{padding:0 var(--page-gutter) 1.4rem}
+  .hscroll-track-wrap{padding:0 var(--page-gutter)}
+  .hscroll-track{gap:.9rem}
+  .hscroll-card{padding:1.35rem 1.3rem}
+  .hscroll-card:last-child:nth-child(odd){grid-column:1/-1}
+  .hscroll-card:hover{transform:none!important}
+  .hscroll-card-num{font-size:.75rem;margin-bottom:.6rem}
+  .hscroll-card-title{font-size:1.1rem;line-height:1.25;margin-bottom:.4rem}
+  .hscroll-card-body{display:block;-webkit-line-clamp:none;overflow:visible;font-size:.9rem!important;line-height:1.55!important}
+}
+@media (max-width:600px){
+  .hscroll-track{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .hscroll-card{display:grid;grid-template-columns:1.6rem minmax(0,1fr);column-gap:.7rem;padding:1.15rem 1.2rem}
+  .hscroll-card-num{grid-row:1/span 2;margin:0;line-height:1.375rem}
+  .hscroll-card-title,.hscroll-card-body{grid-column:2}
+}
 
 /* Testimonials */
 .testi-card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:22px!important;padding:2.1rem 2rem!important;transition:border-color .3s,transform .35s var(--pro-ease),background .3s!important}
