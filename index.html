@@ -5246,8 +5246,9 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     overlay.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden';
     markSeen();
+    // focus the field on desktop only; on phones it would pop the keyboard open
     const first=form.querySelector('input[name="name"]');
-    if(first)first.focus();
+    if(first&&matchMedia('(pointer:fine)').matches)first.focus();
   }
   function dismiss(){
     overlay.classList.remove('is-open');
@@ -5258,7 +5259,21 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
   close.addEventListener('click',dismiss);
   overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&overlay.classList.contains('is-open'))dismiss()});
-  window.setTimeout(open,8000);
+  // Open only for engaged visitors (not on page load): after 20s AND half-way down the page,
+  // or when a desktop visitor moves to leave the tab. Search engines penalise popups that
+  // cover content as soon as a mobile visitor arrives.
+  (function(){
+    const t0=Date.now();let done=false;
+    function fire(){if(done)return;done=true;window.removeEventListener('scroll',onScroll);document.removeEventListener('mouseout',onLeave);open();}
+    function onScroll(){
+      if(Date.now()-t0<20000)return;
+      const h=document.documentElement.scrollHeight-innerHeight;
+      if(h>0&&scrollY/h>=0.5)fire();
+    }
+    function onLeave(e){if(!e.relatedTarget&&e.clientY<=0&&Date.now()-t0>15000)fire();}
+    window.addEventListener('scroll',onScroll,{passive:true});
+    if(matchMedia('(pointer:fine)').matches)document.addEventListener('mouseout',onLeave);
+  })();
   form.addEventListener('submit',async e=>{
     e.preventDefault();
     if(submit.disabled)return;
