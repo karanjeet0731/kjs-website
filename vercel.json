@@ -1,11 +1,74 @@
 {
   "functions": {
-    "api/blog-post.js": { "includeFiles": "{blog/index.html,404.html}" }
+    "api/blog-post.js": {
+      "includeFiles": "{blog/index.html,404.html}"
+    }
   },
   "routes": [
-    { "handle": "filesystem" },
-    { "src": "/sitemap.xml", "dest": "/api/sitemap" },
-    { "src": "/blog/([a-z0-9-]+)/?", "dest": "/api/blog-post?slug=$1" },
-    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+    {
+      "src": "/home/?",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "/ai-creative-services/?",
+      "status": 301,
+      "headers": {
+        "Location": "/#services"
+      }
+    },
+    {
+      "src": "/portfolio-collections(/.*)?",
+      "status": 301,
+      "headers": {
+        "Location": "/#projects"
+      }
+    },
+    {
+      "src": "/contact(/.*)?",
+      "status": 301,
+      "headers": {
+        "Location": "/get-started/"
+      }
+    },
+    {
+      "src": "/post/.*",
+      "status": 301,
+      "headers": {
+        "Location": "/blog"
+      }
+    },
+    {
+      "src": "/accessibility-statement/?",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "/get-started/get-started(/.*)?",
+      "status": 301,
+      "headers": {
+        "Location": "/get-started/"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/api/sitemap"
+    },
+    {
+      "src": "/blog/([a-z0-9-]+)/?",
+      "dest": "/api/blog-post?slug=$1"
+    },
+    {
+      "src": "/(.*)",
+      "status": 404,
+      "dest": "/404.html"
+    }
   ]
 }
