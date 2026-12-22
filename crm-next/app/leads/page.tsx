@@ -1,11 +1,240 @@
 'use client'
-import{useEffect,useState}from'react';import{createClient}from'@/lib/supabase/client';import{useRouter}from'next/navigation';import EmailComposer from'@/app/components/email-composer';
-const stages=['New','Contacted','Proposal','Won','Lost'];
-const pickupOptions=['Karan','Jass'];
-const statusStyle=(v:string)=>{const x=(v||'').toLowerCase();if(x==='converted'||x==='won'||x==='connected'||x==='sent')return{background:'#eaf8ef',color:'#16753d',borderColor:'#bde6ca'};if(x==='lost'||x==='not connected'||x==='not converted'||x==='not sent')return{background:'#fff0ef',color:'#c9362b',borderColor:'#f1c2bd'};if(x==='qualified'||x==='proposal')return{background:'#f2edff',color:'#6b46c1',borderColor:'#d9cbff'};if(x==='contacted')return{background:'#fff7df',color:'#996b00',borderColor:'#f0dda5'};if(x==='new')return{background:'#eef5ff',color:'#2d65ad',borderColor:'#c9dcfa'};if(x==='unassigned')return{background:'#f6f5f2',color:'#5f5e59',borderColor:'#dedbd3'};return{background:'#f6f5f2',color:'#5f5e59',borderColor:'#dedbd3'}};
-function whatsappPhone(phone:any){const raw=String(phone??'');let digits=raw.replace(/[^0-9]/g,'');if(digits.startsWith('00'))digits=digits.slice(2);if(digits.length===10)digits='91'+digits;else if(digits.length===11&&digits.startsWith('0'))digits='91'+digits.slice(1);return digits.length>=8&&digits.length<=15?digits:''}
-function whatsappHref(lead:any){const phone=whatsappPhone(lead.phone);if(!phone)return '';const name=String(lead.name||'there').trim();const service=String(lead.service||'creative services').trim();const text='Hi '+name+', Karanjeet here from KJS Creative. I am reaching out about your requirement for '+service+'. I would love to understand what you need and discuss how we can help. When would be a convenient time to connect?';return 'https://wa.me/'+phone+'?text='+encodeURIComponent(text)}
-const formatLeadDate=(value:string|null|undefined)=>{if(!value)return '';const d=new Date(value);if(Number.isNaN(d.getTime()))return '';const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const day=new Date(d.getFullYear(),d.getMonth(),d.getDate());const diff=Math.round((today.getTime()-day.getTime())/86400000);if(diff===0)return 'Today';if(diff===1)return 'Yesterday';return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
-const AUTO_FOLLOW_UP_MS=48*60*60*1000;
-function autoFollowUpBucket(r:any,now=Date.now()){const l=r.log&&typeof r.log==='object'?r.log:{};if(l.auto_lost_at||l.follow_up_status==='Auto-lost')return 'Auto-lost';if(l.follow_up_status==='Reply received')return 'Reply received';if(!l.last_email_sent_at)return 'Not scheduled';if(r.status!=='Contacted')return l.follow_up_status==='Paused'?'Paused':'Not scheduled';if(!l.auto_follow_up_active)return 'Paused';const sent=Date.parse(l.last_email_sent_at);if(!Number.isFinite(sent))return 'Not scheduled';return sent+AUTO_FOLLOW_UP_MS<=now?'Due for auto-loss':'Timer running'};
-export default function Leads(){const s=createClient(),router=useRouter();const[rows,setRows]=useState<any[]>([]),[form,setForm]=useState({name:'',email:'',phone:'',service:'',status:'New',pickup_owner:''}),[open,setOpen]=useState(false),[message,setMessage]=useState(''),[saving,setSaving]=useState(false),[filter,setFilter]=useState('All'),[emailLead,setEmailLead]=useState<any>(null);const load=async()=>{const{data,error}=await s.from('leads').select('*').order('created_at',{ascending:false});setRows(data??[]);if(error)setMessage(error.message)};useEffect(()=>{load()},[]);async function add(e:any){e.preventDefault();setSaving(true);setMessage('');const{data:{user}}=await s.auth.getUser();const{error}=await s.from('leads').insert({name:form.name,email:form.email||null,phone:form.phone||null,service:form.service||null,status:form.status||'New',source:'CRM',log:{mail_status:'Not sent',connection_status:'Not connected',conversion_status:'Not converted',pickup_owner:form.pickup_owner||''},created_by:user?.id});if(error)setMessage(error.message);else{setForm({name:'',email:'',phone:'',service:'',status:'New',pickup_owner:''});setOpen(false);setMessage('Lead added successfully.');await load()}setSaving(false)}function log(r:any){return r.log&&typeof r.log==='object'?r.log:{mail_status:'Not sent',connection_status:'Not connected',conversion_status:'Not converted',pickup_owner:''}}async function update(id:string,patch:any){const{error}=await s.from('leads').update(patch).eq('id',id);if(error)setMessage(error.message);else setRows(rows.map(r=>r.id===id?{...r,...patch}:r))}async function updateLog(id:string,key:string,value:string){const r=rows.find(x=>x.id===id);if(!r)return;await update(id,{log:{...log(r),[key]:value}})}async function remove(id:string,name:string){if(!window.confirm(`Delete lead “${name}”? This cannot be undone.`))return;setMessage('');const{error}=await s.from('leads').delete().eq('id',id);if(error)setMessage(error.message);else{setRows(rows.filter(r=>r.id!==id));setMessage('Lead deleted.')}}const waitingCount=rows.filter(r=>autoFollowUpBucket(r)==='Timer running').length;const readyCount=rows.filter(r=>autoFollowUpBucket(r)==='Due for auto-loss').length;const autoLostCount=rows.filter(r=>autoFollowUpBucket(r)==='Auto-lost').length;const replyCount=rows.filter(r=>autoFollowUpBucket(r)==='Reply received').length;const pausedCount=rows.filter(r=>autoFollowUpBucket(r)==='Paused').length;const filtered=filter==='All'?rows:filter.startsWith('Automation: ')?rows.filter(r=>autoFollowUpBucket(r)===filter.slice('Automation: '.length)):rows.filter(r=>(r.status||'New').toLowerCase()===filter.toLowerCase());return <><div className="topbar"><div><div className="eyebrow">Sales pipeline</div><h1 className="page-title">Leads</h1><p className="page-subtitle">Move every enquiry from first contact to conversion.</p></div><div style={{display:"flex",gap:8,flexWrap:"wrap",justifyContent:"flex-end"}}><button className="secondary-button compact" onClick={()=>router.push("/integrations/google-sheets")}>Google Sheets ↗</button><button className="primary-button compact" onClick={()=>setOpen(true)}>+ New lead</button></div></div>{message&&<div className="form-message" style={{marginBottom:14}}>{message}</div>}<div className="pipeline-board">{stages.map(stage=>{const count=rows.filter(r=>(r.status||'').toLowerCase()===stage.toLowerCase()).length;const active=filter===stage;const st=statusStyle(stage);return <button key={stage} className={`pipeline-stage ${active?'selected':''}`} onClick={()=>setFilter(active?'All':stage)} style={{appearance:'none',WebkitAppearance:'none',display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,width:'100%',minHeight:62,padding:'12px 14px',border:'1px solid '+st.borderColor,borderRadius:12,background:active?st.background:'#fff',color:'#16161a',boxShadow:active?'0 2px 8px rgba(17,17,19,.08)':'0 1px 2px rgba(17,17,19,.03)',textAlign:'left'}}><span style={{display:'flex',alignItems:'center',gap:9,fontWeight:650,fontSize:14}}><span className="stage-dot" style={{width:8,height:8,borderRadius:999,background:st.color,flex:'0 0 auto'}}/>{stage}</span><strong style={{minWidth:28,height:28,padding:'0 8px',display:'inline-flex',alignItems:'center',justifyContent:'center',borderRadius:999,background:active?st.color:'#f3f1ec',color:active?'#fff':'#5f5e59',fontSize:12,fontWeight:750}}>{count}</strong></button>})}</div><section className="followup-overview"><div className="followup-overview-head"><div><div className="panel-title">Automatic follow-up</div><div className="panel-meta">After an email is sent, the CRM checks for a client reply. If no reply arrives and the lead remains Contacted beyond 48 hours, it is moved to Lost. Proposal or Won stops the timer.</div></div>{filter.startsWith('Automation: ')&&<button className="icon-button" onClick={()=>setFilter('All')}>Show all leads</button>}</div><div className="followup-overview-grid"><button className={`followup-summary-item ${filter==='Automation: Timer running'?'selected':''}`} onClick={()=>setFilter(filter==='Automation: Timer running'?'All':'Automation: Timer running')}><span>Timer running</span><strong>{waitingCount}</strong></button><button className={`followup-summary-item overdue ${filter==='Automation: Due for auto-loss'?'selected':''}`} onClick={()=>setFilter(filter==='Automation: Due for auto-loss'?'All':'Automation: Due for auto-loss')}><span>Due for auto-loss</span><strong>{readyCount}</strong></button><button className={`followup-summary-item overdue ${filter==='Automation: Auto-lost'?'selected':''}`} onClick={()=>setFilter(filter==='Automation: Auto-lost'?'All':'Automation: Auto-lost')}><span>Auto-lost</span><strong>{autoLostCount}</strong></button><button className={`followup-summary-item upcoming ${filter==='Automation: Reply received'?'selected':''}`} onClick={()=>setFilter(filter==='Automation: Reply received'?'All':'Automation: Reply received')}><span>Client replied</span><strong>{replyCount}</strong></button><button className={`followup-summary-item upcoming ${filter==='Automation: Paused'?'selected':''}`} onClick={()=>setFilter(filter==='Automation: Paused'?'All':'Automation: Paused')}><span>Timer paused</span><strong>{pausedCount}</strong></button></div></section>{open&&<section className="panel section-gap"><div className="panel-head"><div><b>New lead</b><div className="panel-meta">Add contact details to start the pipeline</div></div><button className="icon-button" onClick={()=>setOpen(false)}>Close</button></div><form className="lead-form" onSubmit={add}><div className="form-grid"><input required placeholder="Full name *" value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/><input type="email" placeholder="Email address" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/><input placeholder="Phone number" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/><input placeholder="Service / requirement" value={form.service} onChange={e=>setForm({...form,service:e.target.value})}/><select value={form.pickup_owner} onChange={e=>setForm({...form,pickup_owner:e.target.value})}><option value="">Pickup lead — Select name</option>{pickupOptions.map(x=><option key={x}>{x}</option>)}</select><select value={form.status} onChange={e=>setForm({...form,status:e.target.value==='Unassigned'?'':e.target.value})}><option value="">Status — Select</option>{stages.map(x=><option key={x}>{x}</option>)}</select></div><button className="primary-button compact" disabled={saving}>{saving?'Saving…':'Add lead'}</button></form></section>}<section className="panel section-gap"><div className="panel-head"><div><div className="panel-title">Lead pipeline</div><div className="panel-meta">{filtered.length} leads {filter!=='All'?`in ${filter}`:''}</div></div>{filter!=='All'&&<button className="icon-button" onClick={()=>setFilter('All')}>Show all</button>}</div>{filtered.length?filtered.map(r=>{const l=log(r);return <div className="lead-card" key={r.id} style={{borderLeft:`4px solid ${statusStyle(r.status).color}`}}><button className="lead-main" onClick={()=>router.push(`/leads/${r.id}`)}><div className="lead-avatar">{(r.name||'L').slice(0,1).toUpperCase()}</div><div className="lead-info"><div className="lead-name">{r.name}</div><div className="contact-line">{r.email||'No email'} · {r.phone||'No phone'}</div><div className="lead-meta-row"><span className="lead-service">{r.service||'General enquiry'}</span><span className="source-badge">{r.source||'Website'}</span>{l.pickup_owner&&<span className="source-badge" style={{background:"#f1f5f9",color:"#334155"}}>Pickup: {l.pickup_owner}</span>}<span className="source-badge" style={{background:"#f6f5f2",color:"#5f5e59"}}>{formatLeadDate(r.created_at)}</span></div></div></button><div className="lead-stage"><select value={r.status||''} onChange={e=>{const next=e.target.value||'New';const patch:any={status:next};if(next!=='Contacted'&&l.auto_follow_up_active)patch.log={...l,auto_follow_up_active:false,follow_up_status:'Paused'};update(r.id,patch)}} style={statusStyle(r.status)}>{stages.map(x=><option key={x}>{x}</option>)}</select></div><div className="lead-checks"><label><span>Mail</span><select value={l.mail_status} onChange={e=>updateLog(r.id,'mail_status',e.target.value)} style={statusStyle(l.mail_status)}><option>Not sent</option><option>Sent</option></select></label><label><span>Pickup lead</span><select value={l.pickup_owner||''} onChange={e=>updateLog(r.id,'pickup_owner',e.target.value)}><option value="">Select</option>{pickupOptions.map(x=><option key={x}>{x}</option>)}</select></label></div><div className="lead-auto-follow-up"><span className={`followup-status-pill ${autoFollowUpBucket(r).toLowerCase().replace(/[^a-z0-9]+/g,'-')}`}>{autoFollowUpBucket(r)}</span>{l.last_email_sent_at&&l.auto_follow_up_active&&r.status==='Contacted'&&<span className="followup-hint">Scheduled check: {new Date(Date.parse(l.last_email_sent_at)+AUTO_FOLLOW_UP_MS).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span>}</div><div className="lead-actions">{whatsappHref(r)?<a className="whatsapp-lead-button" href={whatsappHref(r)} target="_blank" rel="noopener noreferrer" title={`Open WhatsApp chat with ${r.name} and prepare a message`}>WhatsApp ↗</a>:<button type="button" className="whatsapp-lead-button" disabled title="Add a valid phone number to this lead first">WhatsApp</button>}<button className="email-lead-button" disabled={!r.email} title={!r.email?'Add an email address to this lead first':'Draft a requirement-specific email'} onClick={()=>setEmailLead(r)}>Email ↗</button><button className="icon-button" onClick={()=>router.push(`/leads/${r.id}`)}>View</button><button className="delete-button" onClick={e=>{e.stopPropagation();remove(r.id,r.name)}}>Delete</button></div></div>}) :<div className="empty">No leads in this stage.</div>}</section>{emailLead&&<EmailComposer leadId={emailLead.id} leadName={emailLead.name} email={emailLead.email||null} onClose={()=>setEmailLead(null)} onSent={(result:any)=>setRows((prev)=>prev.map(x=>x.id===emailLead.id?{...x,log:result.log,status:result.status}:x))}/>}</>}
+
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import EmailComposer from '@/app/components/email-composer'
+import { leadLog, nextStep, pickupOptions, shortDate, stageAfterMessage, stages, whatsappHref, type LeadLog, type NextKey } from '@/lib/lead-flow'
+
+const emptyForm = { name: '', email: '', phone: '', service: '', status: 'New', pickup_owner: '' }
+const todo: { key: NextKey; label: string }[] = [
+  { key: 'replied', label: 'Client replied' },
+  { key: 'message', label: 'Send first message' },
+  { key: 'manual', label: 'Follow up yourself' },
+  { key: 'auto', label: 'Waiting (automatic)' },
+  { key: 'info', label: 'Contact details missing' },
+]
+
+type Channel = 'mail' | 'whatsapp'
+type Notice = { text: string; error?: boolean; undo?: () => void }
+
+export default function Leads() {
+  const s = createClient()
+  const router = useRouter()
+  const [rows, setRows] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  const [form, setForm] = useState(emptyForm)
+  const [open, setOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [stage, setStage] = useState('All')
+  const [step, setStep] = useState<NextKey | null>(null)
+  const [emailLead, setEmailLead] = useState<any>(null)
+
+  async function load() {
+    const { data, error } = await s.from('leads').select('*').order('created_at', { ascending: false })
+    setRows(data ?? [])
+    if (error) setNotice({ text: error.message, error: true })
+    setLoading(false)
+  }
+  useEffect(() => { void load() }, [])
+
+  /** Reads the latest row before saving, so an open tab cannot overwrite newer email or timer data. */
+  async function change(id: string, build: (lead: any, log: LeadLog) => { status?: string; log?: LeadLog }) {
+    const { data: fresh, error: readError } = await s.from('leads').select('*').eq('id', id).single()
+    if (readError || !fresh) {
+      setNotice({ text: readError?.message || 'Lead not found.', error: true })
+      return null
+    }
+    const { data: saved, error } = await s.from('leads').update(build(fresh, leadLog(fresh.log))).eq('id', id).select('*').single()
+    if (error || !saved) {
+      setNotice({ text: `Not saved: ${error?.message || 'please try again.'}`, error: true })
+      return null
+    }
+    setRows(prev => prev.map(row => row.id === id ? saved : row))
+    return { before: fresh, saved }
+  }
+
+  async function setStatus(id: string, status: string) {
+    await change(id, (_lead, log) => status !== 'Contacted' && log.auto_follow_up_active
+      ? { status, log: { ...log, auto_follow_up_active: false, follow_up_status: 'Paused' } }
+      : { status })
+  }
+
+  async function markSent(id: string, channel: Channel) {
+    setNotice(null)
+    const label = channel === 'mail' ? 'Mail' : 'WhatsApp'
+    const statusKey = `${channel}_status`
+    const timeKey = channel === 'mail' ? 'mail_marked_at' : 'whatsapp_sent_at'
+    const result = await change(id, (lead, log) => ({
+      status: stageAfterMessage(lead.status),
+      log: { ...log, [statusKey]: 'Sent', [timeKey]: new Date().toISOString() },
+    }))
+    if (!result) return
+    const { before, saved } = result
+    const beforeLog = leadLog(before.log)
+    const moved = (before.status || 'New') !== saved.status
+
+    const { data: { user } } = await s.auth.getUser()
+    const { data: activity } = await s.from('activities')
+      .insert({ type: `${channel}_marked_sent`, summary: `${label} marked sent: ${saved.name}`, lead_id: id, actor_id: user?.id })
+      .select('id').maybeSingle()
+
+    setNotice({
+      text: `${label} marked sent for ${saved.name}.${moved ? ' Moved to Contacted.' : ''}`,
+      undo: async () => {
+        const undone = await change(id, (lead, log) => ({
+          status: moved && lead.status === 'Contacted' ? before.status || 'New' : lead.status,
+          log: { ...log, [statusKey]: beforeLog[statusKey] || 'Not sent', [timeKey]: beforeLog[timeKey] || null },
+        }))
+        if (!undone) return
+        if (activity) await s.from('activities').update({ summary: `Undone: ${label} marked sent: ${saved.name}` }).eq('id', activity.id)
+        setNotice({ text: `Undone. ${saved.name} is back to how it was.` })
+      },
+    })
+  }
+
+  async function markNotSent(id: string, channel: Channel) {
+    await change(id, (_lead, log) => ({ log: { ...log, [`${channel}_status`]: 'Not sent' } }))
+  }
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    setSaving(true)
+    setNotice(null)
+    const { data: { user } } = await s.auth.getUser()
+    const { error } = await s.from('leads').insert({
+      name: form.name, email: form.email || null, phone: form.phone || null, service: form.service || null,
+      status: form.status || 'New', source: 'CRM', created_by: user?.id,
+      log: { mail_status: 'Not sent', whatsapp_status: 'Not sent', pickup_owner: form.pickup_owner },
+    })
+    if (error) setNotice({ text: error.message, error: true })
+    else {
+      setForm(emptyForm)
+      setOpen(false)
+      setNotice({ text: 'Lead added.' })
+      await load()
+    }
+    setSaving(false)
+  }
+
+  async function remove(id: string, name: string) {
+    if (!window.confirm(`Delete lead “${name}”? This cannot be undone.`)) return
+    const { error } = await s.from('leads').delete().eq('id', id)
+    if (error) setNotice({ text: error.message, error: true })
+    else {
+      setRows(prev => prev.filter(row => row.id !== id))
+      setNotice({ text: 'Lead deleted.' })
+    }
+  }
+
+  const stageCount = (name: string) => name === 'All' ? rows.length : rows.filter(r => (r.status || 'New') === name).length
+  const visible = rows.filter(r => (stage === 'All' || (r.status || 'New') === stage) && (!step || nextStep(r).key === step))
+
+  return <>
+    <div className="topbar">
+      <div>
+        <div className="eyebrow">Sales pipeline</div>
+        <h1 className="page-title">Leads</h1>
+        <p className="page-subtitle">Send a mail or WhatsApp and the lead moves to Contacted by itself.</p>
+      </div>
+      <div className="top-actions">
+        <button className="secondary-button compact" onClick={() => router.push('/integrations/google-sheets')}>Google Sheets ↗</button>
+        <button className="primary-button compact" onClick={() => setOpen(true)}>+ New lead</button>
+      </div>
+    </div>
+
+    <div className="lp-stages" role="group" aria-label="Filter by stage">
+      {['All', ...stages].map(name => <button key={name} data-stage={name} aria-pressed={stage === name} onClick={() => { setStage(name); setStep(null) }}>
+        <span>{name}</span><strong>{stageCount(name)}</strong>
+      </button>)}
+    </div>
+
+    <div className="lp-todo" role="group" aria-label="Filter by next step">
+      <span className="lp-todo-label">To do</span>
+      {todo.map(item => {
+        const count = rows.filter(r => nextStep(r).key === item.key).length
+        return <button key={item.key} aria-pressed={step === item.key} disabled={!count && step !== item.key}
+          onClick={() => { setStage('All'); setStep(step === item.key ? null : item.key) }}>{item.label} <strong>{count}</strong></button>
+      })}
+    </div>
+
+    {open && <section className="panel" style={{ marginBottom: '1.1rem' }}>
+      <div className="panel-head"><div className="panel-title">New lead</div><button className="icon-button" onClick={() => setOpen(false)}>Close</button></div>
+      <form className="lead-form" onSubmit={add}>
+        <div className="form-grid">
+          <input required aria-label="Full name" placeholder="Full name *" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
+          <input type="email" aria-label="Email address" placeholder="Email address" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} />
+          <input aria-label="Phone number" placeholder="Phone number" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+          <input aria-label="Service" placeholder="Service / requirement" value={form.service} onChange={e => setForm({ ...form, service: e.target.value })} />
+          <select aria-label="Owner" value={form.pickup_owner} onChange={e => setForm({ ...form, pickup_owner: e.target.value })}><option value="">Owner: not assigned</option>{pickupOptions.map(x => <option key={x}>{x}</option>)}</select>
+          <select aria-label="Stage" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}>{stages.map(x => <option key={x}>{x}</option>)}</select>
+        </div>
+        <button className="primary-button compact" disabled={saving}>{saving ? 'Saving…' : 'Add lead'}</button>
+      </form>
+    </section>}
+
+    <section className="panel lp-panel">
+      <div className="panel-head">
+        <div>
+          <div className="panel-title">{step ? todo.find(x => x.key === step)?.label : stage === 'All' ? 'All leads' : stage}</div>
+          <div className="panel-meta">{visible.length} {visible.length === 1 ? 'lead' : 'leads'}</div>
+        </div>
+        {(stage !== 'All' || step) && <button className="icon-button compact" onClick={() => { setStage('All'); setStep(null) }}>Show all</button>}
+      </div>
+      <div className="lp-row lp-head" aria-hidden="true"><span>Lead</span><span>Stage</span><span>Sent</span><span>Next step</span><span>Owner</span><span>Actions</span></div>
+
+      {visible.map(r => {
+        const log = leadLog(r.log)
+        const next = nextStep(r)
+        const wa = whatsappHref(r)
+        const status = r.status || 'New'
+        return <div className="lp-row" key={r.id}>
+          <button className="lp-lead" onClick={() => router.push(`/leads/${r.id}`)}>
+            <b>{r.name}</b>
+            <span>{r.service || 'General enquiry'}</span>
+            <small>{[r.email, r.phone].filter(Boolean).join(' · ') || 'No contact details'}</small>
+            <small>{r.source || 'Website'} · added {shortDate(r.created_at)}</small>
+          </button>
+          <div className="lp-stage">
+            <select data-stage={status} aria-label={`Stage for ${r.name}`} value={status} onChange={e => setStatus(r.id, e.target.value)}>{stages.map(x => <option key={x}>{x}</option>)}</select>
+          </div>
+          <div className="lp-sent">
+            <SentChip label="Mail" name={r.name} sent={log.mail_status === 'Sent'} date={shortDate(log.last_email_sent_at || log.mail_marked_at)} onMark={() => markSent(r.id, 'mail')} onClear={() => markNotSent(r.id, 'mail')} />
+            <SentChip label="WhatsApp" name={r.name} sent={log.whatsapp_status === 'Sent'} date={shortDate(log.whatsapp_sent_at)} onMark={() => markSent(r.id, 'whatsapp')} onClear={() => markNotSent(r.id, 'whatsapp')} />
+          </div>
+          <div className="lp-next" data-next={next.key}><b>{next.text}</b>{next.detail && <small>{next.detail}</small>}</div>
+          <div className="lp-owner">
+            <select aria-label={`Owner for ${r.name}`} value={log.pickup_owner || ''} onChange={e => { const owner = e.target.value; void change(r.id, (_lead, current) => ({ log: { ...current, pickup_owner: owner } })) }}><option value="">Not assigned</option>{pickupOptions.map(x => <option key={x}>{x}</option>)}</select>
+          </div>
+          <div className="lp-actions">
+            {r.email && <button className="email-lead-button" onClick={() => setEmailLead(r)}>Email</button>}
+            {wa && <a className="whatsapp-lead-button" href={wa} target="_blank" rel="noopener noreferrer" title="Opens the chat and marks WhatsApp as sent" onClick={() => void markSent(r.id, 'whatsapp')}>WhatsApp</a>}
+            {!r.email && !wa && <button className="icon-button" onClick={() => router.push(`/leads/${r.id}`)}>Add contact</button>}
+            <button className="lp-delete" aria-label={`Delete ${r.name}`} title="Delete lead" onClick={() => remove(r.id, r.name)}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+            </button>
+          </div>
+        </div>
+      })}
+      {!visible.length && <div className="empty">{loading ? 'Loading leads…' : 'No leads here.'}</div>}
+    </section>
+
+    <p className="lp-note">After you email a lead from this CRM, it checks your inbox once a day. No reply in 48 hours: it sends one follow-up email. No reply 48 hours after that: the lead moves to Lost. WhatsApp and mails you mark by hand do not start this timer.</p>
+
+    {notice && <div className={`lp-toast ${notice.error ? 'is-error' : ''}`} role="status">
+      <span>{notice.text}</span>
+      {notice.undo && <button onClick={() => { const undo = notice.undo; setNotice(null); undo?.() }}>Undo</button>}
+      <button aria-label="Dismiss" onClick={() => setNotice(null)}>✕</button>
+    </div>}
+
+    {emailLead && <EmailComposer leadId={emailLead.id} leadName={emailLead.name} email={emailLead.email || null} onClose={() => setEmailLead(null)}
+      onSent={result => setRows(prev => prev.map(x => x.id === emailLead.id ? { ...x, log: result.log, status: result.status } : x))} />}
+  </>
+}
+
+function SentChip({ label, name, sent, date, onMark, onClear }: { label: string; name: string; sent: boolean; date: string; onMark: () => void; onClear: () => void }) {
+  return <button className="lp-chip" aria-pressed={sent} aria-label={`${label} for ${name}: ${sent ? 'sent' : 'not sent'}`} title={sent ? 'Click to mark not sent' : 'Click if you already sent it outside the CRM'} onClick={sent ? onClear : onMark}>
+    <span>{sent ? '✓ ' : ''}{label}</span><small>{sent ? date || 'Sent' : 'Not sent'}</small>
+  </button>
+}
