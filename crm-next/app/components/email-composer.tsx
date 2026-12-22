@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { emailTemplate } from '@/lib/lead-flow'
 
 type EmailResult = {
   log: Record<string, any>
@@ -8,32 +9,28 @@ type EmailResult = {
 }
 
 export default function EmailComposer({
-  leadId,
-  leadName,
-  email,
+  lead,
   onClose,
   onSent,
 }: {
-  leadId: string
-  leadName: string
-  email: string | null
+  lead: any
   onClose: () => void
   onSent: (result: EmailResult) => void
 }) {
-  const [to, setTo] = useState(email || '')
-  const [subject, setSubject] = useState('')
-  const [body, setBody] = useState('')
+  const leadId = lead.id as string
+  const to = String(lead.email || '')
+  const [subject, setSubject] = useState(() => emailTemplate(lead).subject)
+  const [body, setBody] = useState(() => emailTemplate(lead).body)
   const [drafting, setDrafting] = useState(false)
   const [sending, setSending] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState(false)
-  const [readyToSend, setReadyToSend] = useState(false)
+  const [sent, setSent] = useState(false)
 
   async function generateDraft() {
     setDrafting(true)
     setError(false)
     setMessage('')
-    setReadyToSend(false)
     try {
       const response = await fetch('/api/leads/draft-email', {
         method: 'POST',
@@ -42,20 +39,16 @@ export default function EmailComposer({
       })
       const data = await response.json()
       if (!response.ok || !data.ok) throw new Error(data.error || 'Could not create an email draft.')
-      setTo(data.to || email || '')
       setSubject(data.subject || '')
       setBody(data.body || '')
-      setReadyToSend(true)
       setMessage('AI draft ready. Review it before sending.')
     } catch (e) {
       setError(true)
-      setMessage(e instanceof Error ? e.message : 'Could not create an email draft.')
+      setMessage(`AI is not available, but you can still send the message above. (${e instanceof Error ? e.message : 'No draft returned.'})`)
     } finally {
       setDrafting(false)
     }
   }
-
-  useEffect(() => { void generateDraft() }, [leadId])
 
   async function sendEmail() {
     if (!subject.trim() || !body.trim()) {
@@ -63,7 +56,6 @@ export default function EmailComposer({
       setMessage('Please add both a subject and an email message.')
       return
     }
-    if (!window.confirm(`Send this email to ${to}?\n\nSubject: ${subject}`)) return
     setSending(true)
     setError(false)
     setMessage('')
@@ -75,6 +67,7 @@ export default function EmailComposer({
       })
       const data = await response.json()
       if (!response.ok || !data.sent) throw new Error(data.error || 'Email was not confirmed sent.')
+      setSent(true)
       if (data.crmUpdated && data.log) {
         onSent({ log: data.log, status: data.status ?? null })
         if (data.sentFolderSaved === false) {
@@ -101,9 +94,9 @@ export default function EmailComposer({
       <section className="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
         <div className="email-modal-head">
           <div>
-            <div className="eyebrow" style={{ display: 'block' }}>AI-assisted outreach</div>
-            <h2 id="email-modal-title" className="email-modal-title">Email {leadName}</h2>
-            <p className="email-modal-sub">Draft tailored to this lead’s service requirement.</p>
+            <div className="eyebrow" style={{ display: 'block' }}>Send from CRM</div>
+            <h2 id="email-modal-title" className="email-modal-title">Email {lead.name}</h2>
+            <p className="email-modal-sub">Check the message and press Send. It goes out from your KJS Creative mailbox.</p>
           </div>
           <button type="button" className="icon-button" onClick={onClose} disabled={sending}>Close</button>
         </div>
@@ -123,8 +116,8 @@ export default function EmailComposer({
           {message && <p role="status" className={`email-feedback ${error ? 'is-error' : ''}`}>{message}</p>}
         </div>
         <div className="email-modal-actions">
-          <button type="button" className="icon-button" onClick={generateDraft} disabled={drafting || sending}>{drafting ? 'Generating…' : '↻ Regenerate draft'}</button>
-          <button type="button" className="primary-button compact" onClick={sendEmail} disabled={!readyToSend || !to || !subject.trim() || !body.trim() || drafting || sending}>{sending ? 'Sending…' : 'Send email ↗'}</button>
+          <button type="button" className="icon-button" onClick={generateDraft} disabled={drafting || sending || sent}>{drafting ? 'Writing…' : 'Rewrite with AI'}</button>
+          <button type="button" className="primary-button compact" onClick={sendEmail} disabled={!to || !subject.trim() || !body.trim() || drafting || sending || sent}>{sending ? 'Sending…' : sent ? 'Sent ✓' : 'Send email'}</button>
         </div>
       </section>
     </div>

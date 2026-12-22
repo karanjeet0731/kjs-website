@@ -65,3 +65,21 @@ export function nextStep(lead: any): { key: NextKey; text: string; detail: strin
   if (!lead.email && !whatsappPhone(lead.phone)) return { key: 'info', text: 'Add email or phone', detail: 'Cannot be contacted yet' }
   return { key: 'message', text: 'Send first message', detail: lead.email ? 'Email is ready to draft' : 'WhatsApp is ready' }
 }
+
+/** Ready-to-send email, so sending never depends on the AI service. */
+export function emailTemplate(lead: any) {
+  const name = String(lead.name || '').trim()
+  const service = String(lead.service || '').trim()
+  const signature = 'Regards,\nKaranjeet Singh\nKJS Creative\nwork@kjscreative.in\n+91 80762 51047'
+  const greeting = name ? `Hi ${name},` : 'Hi,'
+  if (leadLog(lead.log).mail_status === 'Sent') {
+    return {
+      subject: `Following up: ${service || 'your requirement'}`.slice(0, 250),
+      body: `${greeting}\n\nI wanted to follow up on my earlier email${service ? ` about your requirement for ${service}` : ''}. Are you still looking for help with this?\n\nIf yes, reply with a time that suits you and we can discuss the details.\n\n${signature}`,
+    }
+  }
+  return {
+    subject: `${service || 'Your requirement'} | KJS Creative`.slice(0, 250),
+    body: `${greeting}\n\nKaranjeet here from KJS Creative. I am reaching out about your requirement${service ? ` for ${service}` : ''}.\n\nWe are a creative studio and would love to help. Could you share a little more about what you need, along with any references and your preferred timeline?\n\nIf a call is easier, reply with a time that suits you.\n\n${signature}`,
+  }
+}
