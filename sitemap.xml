@@ -1,8 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kjscreative.in/</loc><lastmod>2026-10-16</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://kjscreative.in/</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://kjscreative.in/get-started/</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 
-  <url><loc>https://kjscreative.in/blog.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://kjscreative.in/blog/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://kjscreative.in/get-started/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://kjscreative.in/blog</loc><lastmod>2026-12-22</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kjscreative.in/blog?post=apple-minimalist-design-brand-identity</loc><lastmod>2026-10-15</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/blog?post=ai-video-production-cost-india-2026</loc><lastmod>2026-10-08</lastmod><priority>0.6</priority></url>
+
+  <url><loc>https://kjscreative.in/tools/</loc><lastmod>2026-12-22</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kjscreative.in/tools/qr-code-generator.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/image-compressor.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/bg-remover.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/background-remover.html</loc><lastmod>2026-12-22</lastmod><priority>0.5</priority></url>
+  <url><loc>https://kjscreative.in/tools/file-converter.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/color-contrast-checker.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/ai-color-palettes.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/font-text-pairs.html</loc><lastmod>2026-12-22</lastmod><priority>0.5</priority></url>
+  <url><loc>https://kjscreative.in/tools/utm-builder.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/caption-hashtag.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/ai-image-generator.html</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
+  <url><loc>https://kjscreative.in/tools/ai-text-generator.html</loc><lastmod>2026-12-22</lastmod><priority>0.5</priority></url>
+  <url><loc>https://kjscreative.in/tools/ai-video-prompt-generator.html</loc><lastmod>2026-12-22</lastmod><priority>0.5</priority></url>
+  <url><loc>https://kjscreative.in/tools/brand-score-ai.html</loc><lastmod>2026-12-22</lastmod><priority>0.5</priority></url>
 </urlset>
