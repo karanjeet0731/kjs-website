@@ -131,6 +131,7 @@ module.exports = async function handler(req, res) {
     // the template's client-side canonical tag is not needed here
     .replace(/<script>\(function\(\)\{var p=new URLSearchParams\(location\.search\)\.get\('post'\);[\s\S]*?<\/script>/, "")
     .replace("</head>", `${head}\n</head>`)
+    .replace(/<h1>(Ideas that[\s\S]*?)<\/h1>/, "<p>$1</p>")
     .replace('<main id="list">', '<main id="list" class="hide">')
     .replace('<main id="articleView" class="article-wrap hide"></main>', body);
 
