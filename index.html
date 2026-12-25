@@ -3132,7 +3132,7 @@ input, textarea, select { width:100%; }
       <li><a href="index.html#about" data-scroll-target="about">About</a></li>
       <li><a href="index.html#services" data-scroll-target="services">Services</a></li>
       <li><a href="/tools" id="toolsAccessLink">Tools</a></li>
-      <li><a href="blog.html">Blog</a></li>
+      <li><a href="/blog">Blog</a></li>
     </ul>
    <a href="get-started/" class="nav-cta">Get Started</a>
   </div>
@@ -3164,7 +3164,7 @@ input, textarea, select { width:100%; }
   <div class="kx-vignette" aria-hidden="true"></div>
   <ol class="kx-list">
     <li class="kx-item" data-no="01" data-a="#3b2f4a" data-b="#d9a07a" data-media="No-Drama-llama.jpg" data-pts="AI product visuals, Campaign concepts, Product films, Ad creatives" data-cta="View services">
-      <h3>AI Creative Production</h3><p>AI product visuals, campaign concepts and short-form brand videos, shaped by human creative direction.</p><a href="index.html#services">View services ↗</a>
+      <h3>AI Creative Production</h3><p>AI product visuals, campaign concepts and short-form brand videos, shaped by human creative direction.</p><a href="/ai-creative-services/">View services ↗</a>
     </li>
     <li class="kx-item" data-no="02" data-a="#e6dfd0" data-b="#a99a7c" data-media="1.jpg" data-pts="Logo design, Brand identity, Visual systems, Brand guidelines" data-cta="View brand work">
       <h3>Brand Identity</h3><p>Logos, visual systems and guidelines that make a brand feel unmistakable.</p><a href="#contact">View brand work ↗</a>
@@ -3182,13 +3182,13 @@ input, textarea, select { width:100%; }
       <h3>Web Design</h3><p>Landing pages, business sites and online stores on Shopify and WordPress.</p><a href="#contact">View web work ↗</a>
     </li>
     <li class="kx-item" data-no="07" data-a="#0d0d0d" data-b="#2a3a7a" data-media="Final-5.mp4" data-pts="AI videos, Motion graphics, Reels, Product films" data-cta="View AI work">
-      <h3>AI Video Reel 01</h3><p>AI-powered motion, product films and social videos built with creative direction.</p><a href="#contact">View AI work ↗</a>
+      <h3>Rareduft Poise</h3><p>Fragrance product film with silhouettes and bold typography.</p><a href="/ai-creative-services/#work">View AI work ↗</a>
     </li>
     <li class="kx-item" data-no="08" data-a="#0d0d0d" data-b="#6a2a5a" data-media="Comp_1_1.mp4" data-pts="AI videos, Motion graphics, Reels, Product films" data-cta="View AI work">
-      <h3>AI Video Reel 02</h3><p>AI-powered motion, product films and social videos built with creative direction.</p><a href="#contact">View AI work ↗</a>
+      <h3>Your Scent Stories</h3><p>“Some Memories Never Fade” perfume reel for Your Scent Stories.</p><a href="/ai-creative-services/#work">View AI work ↗</a>
     </li>
     <li class="kx-item" data-no="09" data-a="#0d0d0d" data-b="#1d3557" data-media="final.mp4" data-pts="AI videos, Motion graphics, Reels, Product films" data-cta="View AI work">
-      <h3>AI Video Reel 03</h3><p>AI-powered motion, product films and social videos built with creative direction.</p><a href="#contact">View AI work ↗</a>
+      <h3>Rareduft Dominance</h3><p>Fragrance product film built around shadow and light.</p><a href="/ai-creative-services/#work">View AI work ↗</a>
     </li>
     <li class="kx-item" data-no="10" data-a="#0d0d0d" data-b="#7a4a1a" data-media="Comp-1.mp4" data-pts="AI videos, Motion graphics, Reels, Product films" data-cta="View AI work">
       <h3>AI Video Reel 04</h3><p>AI-powered motion, product films and social videos built with creative direction.</p><a href="#contact">View AI work ↗</a>
@@ -3260,7 +3260,7 @@ input, textarea, select { width:100%; }
         <div class="hscroll-card-title">AI Creative Production</div>
         <div class="hscroll-card-body">AI product visuals, campaign concepts, social ads and short-form videos shaped by brand-led creative direction.</div>
         <span class="hscroll-card-tag">AI Studio</span>
-        <a class="hscroll-card-link" href="index.html#services">View services ↗</a>
+        <a class="hscroll-card-link" href="/ai-creative-services/">View services ↗</a>
       </div>
       <div class="hscroll-card">
         <div class="hscroll-card-num">02</div>
@@ -3357,7 +3357,7 @@ input, textarea, select { width:100%; }
       <p class="hero-desc">
         AI product visuals, campaign-ready videos and brand design—guided by creative direction and built for modern marketing.
       </p>
-      <a href="index.html#services" class="hero-cta">
+      <a href="/ai-creative-services/" class="hero-cta">
         Explore AI services <span class="hero-cta-arrow">↗</span>
       </a>
     </div>
@@ -4654,7 +4654,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
       const refl = new THREE.Mesh(geo, rmat); refl.scale.y = -1; refl.position.y = 2 * FLOOR - .02; mesh.add(refl);
       const c = { i, cv, g: cv.getContext('2d'), tex, mesh, mat, rmat, refl, items: [], k: 0, dirty: true, hov: 0,
         title: li.querySelector('h3').textContent, no: li.dataset.no, a: li.dataset.a, b: li.dataset.b, pts: li.dataset.pts,
-        desc: li.querySelector('p').textContent, cta: li.dataset.cta, files: li.dataset.media.split(',')[0] };
+        desc: li.querySelector('p').textContent, cta: li.dataset.cta, href: li.querySelector('a').getAttribute('href'), files: li.dataset.media.split(',')[0] };
       li.dataset.media.split(',').forEach(src => {
         const isV = /\.(mp4|webm)$/i.test(src), el = document.createElement(isV ? 'video' : 'img');
         const ok = () => { c.items.push(el); c.dirty = true; if (el.tagName === 'VIDEO' && cur >= 0 && cd(c.i, cur) <= 1) el.play().catch(() => {}); };
@@ -4697,7 +4697,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     // active card handling
     let cur = -1;
     const ttl = sec.querySelector('.kx-ttl'), bar = sec.querySelector('.kx-progress span');
-    function fill() { const c = cards[cur]; info.num.textContent = pad(cur + 1) + ' / ' + pad(n); if (ttl) ttl.textContent = c.title; info.desc.textContent = c.desc; info.cta.textContent = c.cta + ' ↗'; if (bar) bar.style.transform = 'scaleX(' + ((cur + 1) / n) + ')'; }
+    function fill() { const c = cards[cur]; info.num.textContent = pad(cur + 1) + ' / ' + pad(n); if (ttl) ttl.textContent = c.title; info.desc.textContent = c.desc; info.cta.textContent = c.cta + ' ↗'; info.cta.setAttribute('href', c.href); if (bar) bar.style.transform = 'scaleX(' + ((cur + 1) / n) + ')'; }
     function activate(i) {
       const first = cur === -1; cur = i;
       cards.forEach(c => c.items.forEach(el => { if (el.tagName === 'VIDEO') { if (cd(c.i, cur) <= 1) el.play().catch(() => {}); else el.pause(); } }));
@@ -4736,7 +4736,7 @@ if (kineticBar) { kineticNums.forEach(n => { n.style.opacity='0'; n.style.transf
     const pick = () => { ray.setFromCamera(ptr, cam); const h = ray.intersectObjects(cards.filter(c => c.mesh.visible).map(c => c.mesh))[0]; return h ? cards.findIndex(c => c.mesh === h.object) : -1; };
     const onClick = e => {
       onMove(e); const i = pick(); if (i < 0) return;
-      if (i === cur && !moving) { const t = document.getElementById('contact'); t && t.scrollIntoView({ behavior: 'smooth' }); }
+      if (i === cur && !moving) { const h = cards[i].href; if (h.charAt(0) !== '#') { location.href = h; return; } const t = document.querySelector(h); t && t.scrollIntoView({ behavior: 'smooth' }); }
       else if (!moving) goTo(st.pos + ((i - st.pos + n / 2) % n + n) % n - n / 2);
     };
     const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
