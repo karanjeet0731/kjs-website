@@ -139,11 +139,8 @@
       nextScan = 0;
     }
 
-    // ---- Finding surfaces: real letter shapes, and the top edge of buttons and cards ----
+    // ---- Finding surfaces: the top edge of buttons and cards ----
     var SKIP = "script,style,noscript,svg,select,option,textarea,iframe,#kx-intro,#xmas-snow";
-    var off = document.createElement("canvas");
-    var offCtx = off.getContext("2d", { willReadFrequently: true });
-
     function luminance(color) {
       var m = color.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
       return m ? (m[1] * 0.3 + m[2] * 0.59 + m[3] * 0.11) / 255 : 0.5;
@@ -173,54 +170,6 @@
       var hang = new Float32Array(n);
       for (i = 0; i < n; i++) hang[i] = max < 3 ? 0 : 0.3 + 0.13 * Math.sin(i * 0.16 + seed) + 0.09 * Math.sin(i * 0.37 + seed * 3);
       ledge.rows.push({ base: base, room: room, hang: hang, small: max < 3, snow: new Float32Array(n), dx: ledge._dx });
-    }
-
-    function buildText(el, rect, cs) {
-      var fs = parseFloat(cs.fontSize), small = fs < 26, max = small ? 1.9 : Math.min(17, fs * 0.2);
-      var ledge = { rows: [] }, lines = [], range = document.createRange(), total = 0;
-      for (var node = el.firstChild; node; node = node.nextSibling) {
-        if (node.nodeType !== 3) continue;
-        for (var i = 0; i < node.data.length && total < 700; i++) {
-          var ch = node.data[i];
-          if (/\s/.test(ch)) continue;
-          total++;
-          range.setStart(node, i);
-          range.setEnd(node, i + 1);
-          var r = range.getBoundingClientRect();
-          if (!r.width || !r.height) continue;
-          if (cs.textTransform === "uppercase") ch = ch.toUpperCase();
-          var line = lines[lines.length - 1];
-          if (!line || Math.abs(line.top - r.top) > 3) lines.push(line = { top: r.top, l: r.left, r: r.right, h: r.height, g: [] });
-          line.l = Math.min(line.l, r.left);
-          line.r = Math.max(line.r, r.right);
-          line.g.push(ch, r.left);
-        }
-      }
-      lines.forEach(function (line) {
-        var W = Math.ceil(line.r - line.l) + 12, H = Math.ceil(line.h) + 4;
-        if (W > 4000 || H > 600) return;
-        off.width = W;
-        off.height = H;
-        offCtx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-        var ascent = offCtx.measureText("H").fontBoundingBoxAscent || fs * 0.9;
-        for (var k = 0; k < line.g.length; k += 2) offCtx.fillText(line.g[k], line.g[k + 1] - line.l + 4, ascent);
-        var px = offCtx.getImageData(0, 0, W, H).data, n = Math.floor(W / STEP), base = new Float32Array(n);
-        for (var c = 0; c < n; c++) {
-          base[c] = -1;
-          for (var y = 0; y < H; y++) {
-            if (px[(y * W + c * STEP) * 4 + 3] > 110) { base[c] = y; break; }
-          }
-        }
-        if (small) { // keep reading text clear: snow only on the very tops of letters
-          for (c = 0; c < n; c++) if (base[c] > ascent - fs * 0.42) base[c] = -1;
-        }
-        var top = line.top - rect.top;
-        // columns hold "distance from the element's top"; shift keeps empty columns negative
-        for (c = 0; c < n; c++) if (base[c] >= 0) base[c] += 1000 + top;
-        ledge._dx = line.l - rect.left - 4;
-        finish(ledge, base, max);
-      });
-      return ledge.rows.length ? ledge : null;
     }
 
     function buildBox(el, rect, cs) {
@@ -272,12 +221,8 @@
           found++;
           continue;
         }
-        var text = false;
-        for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.data.trim()) { text = true; break; }
         var cs = getComputedStyle(el), box = isBox(rect, cs);
-        // faint outlined background lettering and vertical text stay clear
-        if (parseFloat(cs.webkitTextStrokeWidth) > 0 || cs.writingMode !== "horizontal-tb") text = false;
-        if (!text && !box) continue;
+        if (!box) continue; // snow settles on buttons and cards only, never on text
         // inside a button or pill, the outer shape already carries the snow
         var inside = false;
         for (var q = el.parentElement; q && q !== document.body; q = q.parentElement) {
@@ -286,14 +231,14 @@
         }
         if (inside) continue;
         if (seeThrough(el)) continue;
-        var l = box ? buildBox(el, rect, cs) : buildText(el, rect, cs);
+        var l = buildBox(el, rect, cs);
         if (!l) continue;
         l.el = el;
         l.box = box;
         l.bw = rect.width;
         l.bh = rect.height;
         l.rect = rect;
-        l.light = luminance(getComputedStyle(box ? el.parentElement : el).color) < 0.42;
+        l.light = luminance(getComputedStyle(el.parentElement).color) < 0.42;
         for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) {
           if (getComputedStyle(p).overflowX !== "visible") { l.clip = p; break; }
         }
