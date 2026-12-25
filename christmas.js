@@ -64,10 +64,64 @@
     var w, h, flakes = [], puffs = [], ledges = [], byEl = new Map();
     var last = 0, nextScan = 0, scrolled = true;
 
+    var mouseX = 0, viewX = 0, scrollY0 = window.scrollY;
+
+    // ---- 3D pieces: lit snowballs and crystals, drawn once and reused ----
+    function sprite(draw) {
+      var c = document.createElement("canvas");
+      c.width = c.height = 40; // near the size it is shown at, so it stays crisp
+      var g = c.getContext("2d");
+      g.scale(40 / 96, 40 / 96);
+      g.translate(48, 48);
+      draw(g);
+      return c;
+    }
+    function ball(soft) {
+      return sprite(function (g) {
+        var body = g.createRadialGradient(-14, -16, 2, 0, 0, 42); // light from the upper left
+        body.addColorStop(0, "#ffffff");
+        body.addColorStop(0.45, "#f4f9ff");
+        body.addColorStop(0.78, "#bdd3ec");
+        body.addColorStop(1, "#86a6cf");
+        g.fillStyle = body;
+        g.beginPath();
+        g.arc(0, 0, 42, 0, 6.2832);
+        g.fill();
+        g.globalCompositeOperation = "destination-in";
+        var edge = g.createRadialGradient(0, 0, 42 * (1 - soft), 0, 0, 42);
+        edge.addColorStop(0, "#000");
+        edge.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = edge;
+        g.fillRect(-48, -48, 96, 96);
+      });
+    }
+    var BALL = ball(0.14), BLUR = ball(0.85);
+    var CRYSTAL = sprite(function (g) {
+      function arms(color, width) {
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.lineCap = "round";
+        for (var i = 0; i < 6; i++) {
+          g.beginPath();
+          g.moveTo(0, 0); g.lineTo(0, -40);
+          g.moveTo(-10, -34); g.lineTo(0, -24); g.lineTo(10, -34);
+          g.moveTo(-9, -21); g.lineTo(0, -12); g.lineTo(9, -21);
+          g.stroke();
+          g.rotate(Math.PI / 3);
+        }
+      }
+      g.save(); g.translate(3, 4); arms("#7d9fcb", 9); g.restore(); // thickness
+      arms("#ffffff", 7);
+    });
+
+    // depth: 0.4 = far away, 1 = level with the page, 2.6 = close to the viewer
     function flake(anywhere) {
-      var r = 1.5 + Math.random() * 3;
-      return { x: Math.random() * w, y: anywhere ? Math.random() * h : -10, r: r,
-        speed: 24 + r * 16, sway: 8 + Math.random() * 18, phase: Math.random() * 6.28 };
+      var near = Math.random(), depth = near < 0.3 ? 0.4 + Math.random() * 0.3 : near < 0.94 ? 0.7 + Math.random() * 0.75 : 1.7 + Math.random() * 0.9;
+      var crystal = depth > 0.95 && depth < 1.6 && Math.random() < 0.4;
+      return { x: Math.random() * (w + 120) - 60, y: anywhere ? Math.random() * h : -30, depth: depth,
+        r: (crystal ? 8 : 2.6 + Math.random() * 1.8) * depth, crystal: crystal,
+        speed: 62 * depth * (0.85 + Math.random() * 0.3), sway: (8 + Math.random() * 18) * depth,
+        phase: Math.random() * 6.28, spin: 0.6 + Math.random() * 1.4 };
     }
 
     function resize() {
@@ -77,6 +131,7 @@
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingQuality = "high";
       var count = Math.round(CONFIG.flakes * Math.min(1, Math.max(0.35, w / 1300)));
       while (flakes.length < count) flakes.push(flake(true));
       flakes.length = count;
@@ -113,11 +168,14 @@
         room[i] *= 0.74 + 0.17 * Math.sin(i * 0.071 + seed) + 0.09 * Math.sin(i * 0.19 + seed * 2.3);
         if (i && i < n - 1 && base[i - 1] >= 0 && base[i + 1] >= 0 && Math.abs(base[i + 1] - base[i - 1]) > 5) room[i] = 0;
       }
-      ledge.rows.push({ base: base, room: room, snow: new Float32Array(n), dx: ledge._dx });
+      // how far the snow hangs over the front edge, in soft lumps
+      var hang = new Float32Array(n);
+      for (i = 0; i < n; i++) hang[i] = max < 3 ? 0 : 0.3 + 0.13 * Math.sin(i * 0.16 + seed) + 0.09 * Math.sin(i * 0.37 + seed * 3);
+      ledge.rows.push({ base: base, room: room, hang: hang, small: max < 3, snow: new Float32Array(n), dx: ledge._dx });
     }
 
     function buildText(el, rect, cs) {
-      var fs = parseFloat(cs.fontSize), small = fs < 26, max = small ? 1.9 : Math.min(14, fs * 0.17);
+      var fs = parseFloat(cs.fontSize), small = fs < 26, max = small ? 1.9 : Math.min(17, fs * 0.2);
       var ledge = { rows: [] }, lines = [], range = document.createRange(), total = 0;
       for (var node = el.firstChild; node; node = node.nextSibling) {
         if (node.nodeType !== 3) continue;
@@ -173,7 +231,7 @@
         base[c] = drop > R * 0.6 ? -1 : 1000 + drop;
       }
       var ledge = { rows: [], _dx: 0 };
-      finish(ledge, base, rect.width < 80 ? 9 : 14);
+      finish(ledge, base, rect.width < 80 ? 10 : Math.min(17, rect.height * 0.3));
       return ledge;
     }
 
@@ -273,35 +331,87 @@
             row.snow[c] = 0;
             if (puffs.length < 260 && Math.random() < 0.12 + s * 0.04) {
               puffs.push({ x: cx, y: cy, r: 0.8 + Math.random() * Math.min(2.6, s * 0.5 + 0.6), life: 1,
-                vx: Math.max(-160, Math.min(160, vx * 5)) + (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 60 });
+                vx: Math.max(-160, Math.min(160, vx * 5)) + (Math.random() - 0.5) * 70, vy: -30 - Math.random() * 60,
+                grow: Math.random() * 1.6 - 0.2 }); // some fly towards the viewer
             }
           }
         });
       });
     }
-    window.addEventListener("pointermove", function (e) { if (e.pointerType !== "touch") brush(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener("pointermove", function (e) { mouseX = e.clientX / w - 0.5; if (e.pointerType !== "touch") brush(e.clientX, e.clientY); }, { passive: true });
     document.addEventListener("pointerleave", function () { px = py = null; });
     window.addEventListener("touchstart", function (e) { px = py = null; brush(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     window.addEventListener("touchmove", function (e) { brush(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
     window.addEventListener("scroll", function () { scrolled = true; }, { passive: true, capture: true });
 
     // ---- Drawing ----
-    function drawRow(l, row, lo, hi) {
+    // Shades from the hollow under a drift up to its lit crest
+    function ramp(stops, n) {
+      return Array.from({ length: n }, function (_, i) {
+        var at = i / (n - 1) * (stops.length - 1), a = Math.min(stops.length - 2, Math.floor(at)), t = at - a;
+        return "rgb(" + stops[a].map(function (v, k) { return Math.round(v + (stops[a + 1][k] - v) * t); }) + ")";
+      });
+    }
+    var DARK_PAGE = ramp([[125, 156, 200], [178, 202, 231], [220, 233, 248], [244, 249, 255], [255, 255, 255]], 13);
+    var LIGHT_PAGE = ramp([[112, 147, 194], [164, 192, 225], [206, 223, 242], [234, 242, 251], [252, 254, 255]], 13);
+
+    // One contour of a drift. t = 0 is the full shape, t = 1 only its crest; light comes from the upper left.
+    function contour(row, a, z, X, Y, t) {
+      var b = row.base, s = row.snow, k, x;
+      ctx.beginPath();
+      for (k = a; k < z; k++) {
+        x = X + k * STEP - t * 1.5;
+        ctx.lineTo(x, Y + b[k] - s[k] * (1 - t * 0.05));
+      }
+      for (k = z - 1; k >= a; k--) {
+        x = X + k * STEP - t * 1.5;
+        ctx.lineTo(x, Y + b[k] + 1 - t + s[k] * (row.hang[k] - t * (row.hang[k] + 0.72)));
+      }
+      ctx.closePath();
+    }
+
+    function drawRow(l, row, lo, hi, now) {
       var b = row.base, s = row.snow, X = l.rect.left + row.dx, Y = l.rect.top - 1000, c = 0, n = b.length;
+      var shades = l.light ? LIGHT_PAGE : DARK_PAGE;
       while (c < n) {
         if (b[c] < 0 || s[c] < 0.25 || X + c * STEP < lo || X + c * STEP > hi) { c++; continue; }
-        var a = c;
-        ctx.beginPath();
-        ctx.moveTo(X + a * STEP - 1, Y + b[a] + 1);
+        var a = c, deep = 0;
         while (c < n && b[c] >= 0 && s[c] >= 0.25 && X + c * STEP <= hi && (c === a || Math.abs(b[c] - b[c - 1]) <= 3)) {
-          ctx.lineTo(X + c * STEP, Y + b[c] - s[c]);
+          if (s[c] > deep) deep = s[c];
           c++;
         }
-        ctx.lineTo(X + (c - 1) * STEP + 1, Y + b[c - 1] + 1);
-        for (var k = c - 1; k >= a; k--) ctx.lineTo(X + k * STEP, Y + b[k] + 1);
-        ctx.closePath();
+        if (c - a < 2) continue;
+        if (row.small || deep < 2) {
+          contour(row, a, c, X, Y, 0);
+          ctx.fillStyle = shades[l.light ? 5 : 10];
+          ctx.fill();
+          continue;
+        }
+        contour(row, a, c, X + 1.5, Y + deep * 0.22, 0); // shadow the drift casts on what it lies on
+        ctx.fillStyle = "rgba(12,24,54,.2)";
         ctx.fill();
-        ctx.stroke();
+        for (var k = 0; k < shades.length; k += deep < 7 ? 2 : 1) {
+          contour(row, a, c, X, Y, k / (shades.length - 1));
+          ctx.fillStyle = shades[k];
+          ctx.fill();
+        }
+        if (l.light) { // a rim so the lit crest still reads on white pages
+          ctx.beginPath();
+          for (k = a; k < c; k++) ctx.lineTo(X + k * STEP, Y + b[k] - s[k]);
+          ctx.strokeStyle = "rgba(100,140,190,.55)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+        for (k = a + 5; k < c - 3; k += 23) { // ice glints
+          var g = Math.sin(now * 0.0016 + k * 12.9 + row.dx);
+          if (g < 0.8 || s[k] < 4) continue;
+          var gx = X + k * STEP, gy = Y + b[k] - s[k] * (0.25 + (k * 7 % 10) / 20), q = (g - 0.8) * 13;
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.moveTo(gx, gy - q); ctx.lineTo(gx + 0.6, gy); ctx.lineTo(gx, gy + q); ctx.lineTo(gx - 0.6, gy);
+          ctx.moveTo(gx - q, gy); ctx.lineTo(gx, gy + 0.6); ctx.lineTo(gx + q, gy); ctx.lineTo(gx, gy - 0.6);
+          ctx.fill();
+        }
       }
     }
 
@@ -329,9 +439,6 @@
         }
         var lo = -5, hi = w + 5;
         if (l.clip) { var cr = l.clip.getBoundingClientRect(); lo = Math.max(lo, cr.left); hi = Math.min(hi, cr.right); }
-        ctx.fillStyle = l.light ? "#d6e6f6" : "#f2f8ff";
-        ctx.strokeStyle = l.light ? "rgba(80,125,180,.6)" : "rgba(120,160,210,.55)";
-        ctx.lineWidth = 0.7;
         for (j = 0; j < l.rows.length; j++) {
           var row = l.rows[j], b = row.base, s = row.snow, n = b.length;
           // fine powder that is too small to see falling, in uneven drifts
@@ -344,21 +451,27 @@
             var mid = (s[c - 1] + s[c + 1]) / 2;
             if (s[c] - mid > 0.5) s[c] -= (s[c] - mid) * Math.min(1, dt * 6);
           }
-          drawRow(l, row, lo, hi);
+          drawRow(l, row, lo, hi, now);
         }
       }
       scrolled = false;
 
-      ctx.fillStyle = "#fff";
-      ctx.strokeStyle = "rgba(90,130,180,.55)"; // keeps snow visible on white pages
-      ctx.lineWidth = 0.8;
+      viewX += (mouseX - viewX) * Math.min(1, dt * 3);
+      var moved = window.scrollY - scrollY0;
+      scrollY0 = window.scrollY;
       for (i = 0; i < flakes.length; i++) {
         var f = flakes[i], fall = f.speed * dt;
-        f.y += fall;
+        f.y += fall - Math.max(-60, Math.min(60, moved)) * f.depth * 0.3; // nearer snow shifts more
         f.phase += dt;
         f.x += Math.sin(f.phase) * f.sway * dt;
-        if (f.y > h + 10 || f.x < -20 || f.x > w + 20 || land(f, fall)) f = flakes[i] = flake(false);
-        dot(f.x, f.y, f.r);
+        var sx = f.x - viewX * 46 * (f.depth - 1);
+        if (f.y > h + 30 || f.y < -90 || f.x < -90 || f.x > w + 90 ||
+            (f.depth > 0.7 && f.depth < 1.5 && land(f, sx, fall))) { flakes[i] = flake(false); continue; }
+        if (f.crystal) crystal(f, sx);
+        else {
+          ctx.globalAlpha = f.depth < 0.7 ? 0.65 : f.depth > 1.6 ? 0.55 : 1;
+          dot(f.depth > 1.6 ? BLUR : BALL, sx, f.y, f.r);
+        }
       }
       for (i = puffs.length - 1; i >= 0; i--) {
         var p = puffs[i];
@@ -369,17 +482,29 @@
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         ctx.globalAlpha = Math.min(1, p.life * 2);
-        dot(p.x, p.y, p.r);
+        dot(BALL, p.x, p.y, (p.r + 0.5) * (1 + p.grow * (1 - p.life)));
       }
       ctx.globalAlpha = 1;
       requestAnimationFrame(frame);
     }
 
-    function dot(x, y, r) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, 6.2832);
-      ctx.fill();
-      ctx.stroke();
+    function dot(img, x, y, r) {
+      var d = r * 96 / 42;
+      ctx.drawImage(img, x - d / 2, y - d / 2, d, d);
+    }
+
+    // A flat crystal tumbling in space, seen in perspective from the front
+    function crystal(f, x) {
+      var turn = f.phase * f.spin, tilt = Math.cos(turn * 0.8 + 1), flip = Math.cos(turn);
+      if (Math.abs(flip) < 0.18) flip = flip < 0 ? -0.18 : 0.18;
+      ctx.save();
+      ctx.globalAlpha = 0.7 + 0.3 * Math.abs(flip);
+      ctx.translate(x, f.y);
+      ctx.rotate(tilt);
+      ctx.scale(flip, 1);
+      ctx.rotate(turn * 0.5);
+      dot(CRYSTAL, 0, 0, f.r);
+      ctx.restore();
     }
 
     function pile(row, at, amount, spread) {
@@ -391,16 +516,16 @@
       }
     }
 
-    function land(f, fall) {
+    function land(f, x, fall) {
       for (var i = 0; i < ledges.length; i++) {
         var l = ledges[i], r = l.rect;
-        if (!l.on || f.x < r.left - 6 || f.x > r.right + 6 || f.y < r.top - 20 || f.y > r.bottom + 6) continue;
+        if (!l.on || x < r.left - 6 || x > r.right + 6 || f.y < r.top - 20 || f.y > r.bottom + 6) continue;
         for (var j = 0; j < l.rows.length; j++) {
-          var row = l.rows[j], c = Math.round((f.x - r.left - row.dx) / STEP);
+          var row = l.rows[j], c = Math.round((x - r.left - row.dx) / STEP);
           if (!(row.base[c] >= 0)) continue;
           var top = r.top + row.base[c] - 1000 - row.snow[c];
           if (f.y >= top && f.y < top + fall + 1 && Math.random() < 0.7) {
-            pile(row, c, f.r * 0.8, Math.round(f.r * 1.6));
+            pile(row, c, 2.6, 5);
             return true;
           }
         }
