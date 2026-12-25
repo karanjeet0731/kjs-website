@@ -6,6 +6,7 @@ const SITE = "https://kjscreative.in";
 
 const PAGES = [
   ["/", "weekly", "1.0"],
+  ["/ai-creative-services/", "monthly", "0.9"],
   ["/get-started/", "monthly", "0.8"],
   ["/blog", "weekly", "0.7"],
   ["/tools/", "monthly", "0.7"],
