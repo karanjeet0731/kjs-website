@@ -126,8 +126,9 @@
 
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      // the canvas's own size: innerWidth also counts the scrollbar and would shift the snow
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -418,7 +419,7 @@
     function frame(now) {
       var dt = Math.min((now - last) / 1000, 0.05), i, j, c;
       last = now;
-      if (now > nextScan) { nextScan = now + 1000; scan(); }
+      if (now > nextScan) { if (canvas.clientWidth !== w || canvas.clientHeight !== h) resize(); nextScan = now + 1000; scan(); }
       ctx.clearRect(0, 0, w, h);
 
       for (i = 0; i < ledges.length; i++) {
