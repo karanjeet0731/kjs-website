@@ -1405,7 +1405,8 @@
         status: "New",
         message,
         owner_id: null,
-        created_by: null
+        created_by: null,
+        log: { lead_source: window.kjsLeadSource || {} }
       };
 
       // The enquiry is received if either the CRM or the email alert gets it.
@@ -1492,4 +1493,5 @@
   </script>
 
 
+<script src="/lead-source.js" defer></script>
 </body></html>
