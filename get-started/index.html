@@ -1357,7 +1357,28 @@
       return option ? option.title : value;
     }
 
-    async function submitLeadToCRM() {
+    // Same Formspree inbox as the homepage contact form, so every enquiry also arrives by email.
+    const ALERT_URL = "https://formspree.io/f/xbdppblj";
+
+    async function sendEmailAlert(lead) {
+      const response = await fetch(ALERT_URL, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          form: "Get Started",
+          fullname: lead.name,
+          email: lead.email,
+          phone: lead.phone || "",
+          company: lead.company || "",
+          service: lead.service,
+          message: lead.message
+        })
+      });
+      if (!response.ok) throw new Error("Email alert failed (" + response.status + ")");
+    }
+
+    async function submitLead() {
       const businessType = formState.businessType === "other"
         ? formState.otherBusiness.trim()
         : getOptionLabel(0, formState.businessType);
@@ -1368,7 +1389,7 @@
         "Business type: " + businessType,
         "Budget: " + budget,
         "Goals: " + (goals.join(", ") || "Not specified")
-      ].join("\\n");
+      ].join("\n");
 
       const lead = {
         name: formState.contact.name.trim(),
@@ -1387,6 +1408,17 @@
         created_by: null
       };
 
+      // The enquiry is received if either the CRM or the email alert gets it.
+      const alertSent = sendEmailAlert(lead).then(() => true, (error) => { console.error(error); return false; });
+      try {
+        await saveLeadToCRM(lead);
+      } catch (error) {
+        if (!(await alertSent)) throw error;
+        console.error(error);
+      }
+    }
+
+    async function saveLeadToCRM(lead) {
       const response = await fetch(SUPABASE_URL + "/rest/v1/leads", {
         method: "POST",
         headers: {
@@ -1414,7 +1446,7 @@
         nextButton.innerHTML = "<span>Submitting...</span>";
 
         try {
-          await submitLeadToCRM();
+          await submitLead();
           currentStep += 1;
           render();
         } catch (error) {
