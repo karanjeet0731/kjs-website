@@ -7,10 +7,11 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;background:#8e004f;color:#fff;font:500 19px/1.5 Georgia,serif;padding:24px;box-sizing:border-box}i{display:block;width:210px;height:8px;border-radius:9px;background:#4a0028;margin:18px auto 0;overflow:hidden}i::after{content:"";display:block;height:100%;width:var(--p,4%);background:#e9b24a}</style></head>
 <body><div><p id="m">Opening your invitation</p><i id="b"></i></div>
 <script>
+let done=0;addEventListener('hashchange',()=>done||location.reload());
 (async()=>{const m=document.getElementById('m'),b=document.getElementById('b'),stop=t=>{m.textContent=t;b.remove()};
 const key=location.hash.slice(1).split('~')[0];if(!key)return stop('Please open the full invitation link that was sent to you.');
 let d;try{const r=await fetch('/wedding-invite/invite.bin');if(!r.ok)throw 0;const n=+r.headers.get('content-length')||1200000,rd=r.body.getReader(),c=[];let g=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);g+=value.length;b.style.setProperty('--p',Math.min(100,g/n*100)+'%')}d=new Uint8Array(await new Blob(c).arrayBuffer())}catch(e){return stop('The invitation could not load. Please check your internet and open the link again.')}
 try{const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)),'AES-GCM',false,['decrypt']);d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12)))}catch(e){return stop('This link is not complete. Please open the full invitation link that was sent to you.')}
 const n=new DataView(d.buffer).getUint32(0),h=JSON.parse(new TextDecoder().decode(d.slice(4,4+n)));let o=4+n,html;const inv={};for(const[name,type,len]of h){const x=d.slice(o,o+len);o+=len;if(name=='html')html=new TextDecoder().decode(x);else inv[name]=URL.createObjectURL(new Blob([x],{type}))}
-window.__inv=inv;document.open();document.write(html);document.close()})();
+done=1;window.__inv=inv;document.open();document.write(html);document.close()})();
 </script></body></html>
