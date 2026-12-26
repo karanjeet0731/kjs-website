@@ -111,8 +111,11 @@ export async function GET(request: Request) {
     const lock = await imap.getMailboxLock('INBOX')
     try {
       for (const c of candidates) {
-        const searchResult = await imap.search({ from: c.email, since: new Date(c.initialSentAt) })
-        if (!searchResult || searchResult.length === 0) continue
+        // Ask for UIDs, because the fetch below reads by UID.
+        const searchResult = await imap.search({ from: c.email, since: new Date(c.initialSentAt) }, { uid: true })
+        // A failed search is not "no reply": stop before any email is sent.
+        if (!Array.isArray(searchResult)) throw new Error('Inbox search failed')
+        if (searchResult.length === 0) continue
         const uids = searchResult as number[]
         for await (const message of imap.fetch(uids, { internalDate: true }, { uid: true })) {
           const received = message.internalDate instanceof Date ? message.internalDate.getTime() : NaN
