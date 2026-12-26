@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { leadLog, leadSource } from '@/lib/lead-flow'
 
 const statuses = ['All', 'New', 'Contacted', 'Proposal', 'Won', 'Lost']
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '—'
@@ -46,7 +47,7 @@ export default function WebsiteLeadsPage() {
   return <div>
     <div className="topbar">
       <div><div className="eyebrow">Website enquiries</div><h1 className="page-title">Website Leads</h1><p className="page-subtitle">All enquiries submitted through the KJS Creative website, in one place.</p></div>
-      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="secondary-button compact" onClick={load}>↻ Refresh</button><button className="secondary-button compact" onClick={() => { const csvRows = [['Name','Email','Phone','Company','Business Type','Budget','Services','Goals','Status','Submitted At'], ...filtered.map(r => [r.name,r.email,r.phone,r.company,r.business_type,r.budget,asList(r.services),asList(r.goals),r.status,dateLabel(r.created_at)])]; const csv = csvRows.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\n'); const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); const a = document.createElement('a'); a.href=url; a.download='kjs-website-leads.csv'; a.click(); URL.revokeObjectURL(url) }}>↓ Export CSV</button></div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="secondary-button compact" onClick={load}>↻ Refresh</button><button className="secondary-button compact" onClick={() => { const csvRows = [['Name','Email','Phone','Company','Business Type','Budget','Services','Goals','Status','Came From','Submitted At'], ...filtered.map(r => [r.name,r.email,r.phone,r.company,r.business_type,r.budget,asList(r.services),asList(r.goals),r.status,leadSource(r.log),dateLabel(r.created_at)])]; const csv = csvRows.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\n'); const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'})); const a = document.createElement('a'); a.href=url; a.download='kjs-website-leads.csv'; a.click(); URL.revokeObjectURL(url) }}>↓ Export CSV</button></div>
     </div>
     {error && <div className="form-message" style={{marginBottom:14}}>{error}</div>}
     <div className="pipeline-board" style={{gridTemplateColumns:'repeat(6,minmax(0,1fr))'}}>
@@ -62,7 +63,7 @@ export default function WebsiteLeadsPage() {
           <div style={{display:'flex',justifyContent:'space-between',gap:14,alignItems:'flex-start',flexWrap:'wrap'}}>
             <div style={{display:'flex',gap:12,minWidth:0}}>
               <div className="lead-avatar">{(row.name||'W').slice(0,1).toUpperCase()}</div>
-              <div style={{minWidth:0}}><div className="lead-name">{row.name || 'Unnamed enquiry'}</div><div className="contact-line">{row.email || 'No email'} · {row.phone || 'No phone'}</div><div className="lead-meta-row"><span className="lead-service">{row.company || 'Company not provided'}</span><span className="source-badge">{row.business_type || 'Business type not provided'}</span><span className="source-badge">{dateLabel(row.created_at)}</span></div></div>
+              <div style={{minWidth:0}}><div className="lead-name">{row.name || 'Unnamed enquiry'}</div><div className="contact-line">{row.email || 'No email'} · {row.phone || 'No phone'}</div><div className="lead-meta-row"><span className="lead-service">{row.company || 'Company not provided'}</span><span className="source-badge">{row.business_type || 'Business type not provided'}</span><span className="source-badge">{dateLabel(row.created_at)}</span>{leadSource(row.log) && <span className="source-badge">From: {leadSource(row.log)}</span>}</div></div>
             </div>
             <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
               <select aria-label={'Status for '+row.name} value={row.status || 'New'} onChange={e=>updateStatus(row.id,e.target.value)}>{statuses.filter(x=>x!=='All').map(x=><option key={x}>{x}</option>)}</select>
@@ -71,7 +72,7 @@ export default function WebsiteLeadsPage() {
           </div>
           <div style={{display:'flex',gap:8,flexWrap:'wrap',fontSize:13,color:'#5f5e59'}}><span><b>Budget:</b> {row.budget || '—'}</span><span>·</span><span><b>Services:</b> {asList(row.services?.length ? row.services : row.service)}</span></div>
           {selected?.id===row.id && <div style={{borderTop:'1px solid #eeeae3',paddingTop:14,display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:14}}>
-            {[['Full name',row.name],['Email',row.email],['Phone',row.phone],['Company',row.company],['Business type',row.business_type],['Monthly budget',row.budget],['Services requested',asList(row.services?.length?row.services:row.service)],['Goals',asList(row.goals)],['Submitted on',dateLabel(row.created_at)],['Lead status',row.status||'New']].map(([label,value])=><div key={label}><div className="eyebrow">{label}</div><div style={{fontSize:13,fontWeight:600,marginTop:4,overflowWrap:'anywhere'}}>{value || '—'}</div></div>)}
+            {[['Full name',row.name],['Email',row.email],['Phone',row.phone],['Company',row.company],['Business type',row.business_type],['Monthly budget',row.budget],['Services requested',asList(row.services?.length?row.services:row.service)],['Goals',asList(row.goals)],['Came from',leadSource(row.log)],['First page opened',leadLog(leadLog(row.log).lead_source).landing_page],['Submitted on',dateLabel(row.created_at)],['Lead status',row.status||'New']].map(([label,value])=><div key={label}><div className="eyebrow">{label}</div><div style={{fontSize:13,fontWeight:600,marginTop:4,overflowWrap:'anywhere'}}>{value || '—'}</div></div>)}
             {row.message && <div style={{gridColumn:'1/-1'}}><div className="eyebrow">Additional message</div><p style={{fontSize:13,lineHeight:1.6,whiteSpace:'pre-wrap'}}>{row.message}</p></div>}
             {row.goals?.length>0 && <div style={{gridColumn:'1/-1'}}><div className="eyebrow">Goals selected</div><p style={{fontSize:13}}>{asList(row.goals)}</p></div>}
           </div>}

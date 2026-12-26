@@ -3545,6 +3545,13 @@ input, textarea, select { width:100%; }
       </div>
  
       <div class="cf-field cf-field-full">
+        <input type="tel" name="phone" id="phone" placeholder="Phone / WhatsApp (optional)" autocomplete="tel" inputmode="tel" maxlength="20">
+        <span class="cf-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+      </div>
+ 
+      <div class="cf-field cf-field-full">
         <select name="service" id="service" required>
           <option value="" disabled selected>Choose Subject</option>
           <option>Branding &amp; Identity</option>
@@ -3900,6 +3907,7 @@ contactForm.addEventListener('submit', function(e) {
  
   const fname = document.getElementById('fname').value.trim();
   const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
   const message = document.getElementById('message').value.trim();
  
   if (!fname || !email || !message) {
@@ -3924,8 +3932,8 @@ contactForm.addEventListener('submit', function(e) {
       fetch(CRM_URL + '/rest/v1/leads', {
         method: 'POST', keepalive: true,
         headers: { 'apikey': CRM_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
-        body: JSON.stringify({ name: fname, email: email, service: document.getElementById('service').value || null, message: message,
-          source: 'Website', status: 'New', log: [{ t: Date.now(), text: 'Came in from website form' }] })
+        body: JSON.stringify({ name: fname, email: email, phone: phone || null, service: document.getElementById('service').value || null, message: message,
+          source: 'Website', status: 'New', log: { lead_source: window.kjsLeadSource || {} } })
       }).catch(() => {});
     } catch (e) {}
   }
@@ -3939,6 +3947,7 @@ contactForm.addEventListener('submit', function(e) {
     body: JSON.stringify({
       fullname: fname,
       email: email,
+      phone: phone,
       service: document.getElementById('service').value,
       message: message
     })
@@ -5448,6 +5457,7 @@ nav.scrolled::after{opacity:0}
 }
 @media (prefers-reduced-motion:reduce){.pro-hero-glow,.pro-dot,.pro-hero-inner,.pro-hero-foot{animation:none!important}}
 </style>
+<script src="/lead-source.js" defer></script>
 <script src="/christmas.js" defer></script>
 </body>
 </html>

@@ -10,6 +10,17 @@ export function leadLog(value: unknown): LeadLog {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as LeadLog : {}
 }
 
+/** Where a website enquiry came from, saved by lead-source.js on the website. */
+export function leadSource(log: unknown) {
+  const saved = leadLog(leadLog(log).lead_source)
+  const text = (key: string) => typeof saved[key] === 'string' ? saved[key].trim() : ''
+  if (!Object.keys(saved).length) return ''
+  const from = text('utm_source')
+    || (text('click') === 'google_ads' ? 'Google Ads' : text('click') === 'meta' ? 'Facebook / Instagram' : '')
+    || text('referrer') || 'Direct visit'
+  return [from, text('utm_medium'), text('utm_campaign')].filter(Boolean).join(' · ')
+}
+
 export function whatsappPhone(phone: unknown) {
   let digits = String(phone ?? '').replace(/[^0-9]/g, '')
   if (digits.startsWith('00')) digits = digits.slice(2)
