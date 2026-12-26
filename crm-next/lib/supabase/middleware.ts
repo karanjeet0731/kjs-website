@@ -18,7 +18,10 @@ export async function updateSession(request: NextRequest) {
   // This endpoint performs its own authentication using the shared sync secret
   // for Apps Script requests, or the signed-in admin session for CRM UI requests.
   const isGoogleSheetsSyncApi = path === '/api/integrations/google-sheets'
-  const publicPath = path === '/login' || path.startsWith('/auth') || isGoogleSheetsSyncApi
+  // Vercel Cron sends CRON_SECRET and newsletter readers send their unsubscribe token.
+  // Neither has a CRM session, and both routes check that secret or token themselves.
+  const isTokenProtectedApi = path === '/api/cron/auto-lost-leads' || path === '/api/newsletter/unsubscribe'
+  const publicPath = path === '/login' || path.startsWith('/auth') || isGoogleSheetsSyncApi || isTokenProtectedApi
   if (!user && !publicPath) {
     const url = request.nextUrl.clone(); url.pathname = '/login'
     return NextResponse.redirect(url)
